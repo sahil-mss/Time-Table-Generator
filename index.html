@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Table Generator — Optimal Array Constraint Solver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236366f1'/><path d='M8 8h16v16H8z' fill='none' stroke='%23ffffff' stroke-width='2'/><path d='M8 14h16M14 8v16' stroke='%23818cf8' stroke-width='1.5'/><path d='M19 19c2.5 0 4.5-2 4.5-4.5S21.5 10 19 10s-4.5 2-4.5 4.5' fill='none' stroke='%2306b6d4' stroke-width='2' stroke-linecap='round'/><circle cx='21' cy='13' r='1.5' fill='%23f59e0b'/></svg>">
+<style>
+/* ============================================================
+   DESIGN TOKENS (Fibonacci / golden-ratio φ ≈ 1.618)
+   ============================================================ */
+:root {
+  --phi: 1.618;
+  --sp-1: 4px;  --sp-2: 6px;  --sp-3: 10px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 38px; --sp-7: 62px;
+
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px; --r-pill: 999px;
+
+  --fs-xs: 12px; --fs-sm: 13.5px; --fs-base: 15px; --fs-md: 18px;
+  --fs-lg: 22px; --fs-xl: 28px; --fs-xxl: 36px;
+
+  --bg-0: #090d16;
+  --bg-1: #111726;
+  --bg-2: #182035;
+  --bg-3: #222c46;
+  --line: #2b3652;
+  --line-soft: #1f2940;
+
+  --ink: #f1f5f9;
+  --ink-dim: #94a3b8;
+  --ink-faint: #64748b;
+
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.15);
+  --accent-glow: rgba(99, 102, 241, 0.35);
+
+  --cyan: #06b6d4;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --mint: #10b981;
+
+  --shadow-1: 0 2px 5px rgba(0,0,0,0.3);
+  --shadow-2: 0 12px 32px -8px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 0 1px rgba(99, 102, 241, 0.4), 0 0 20px rgba(99, 102, 241, 0.2);
+
+  --bg-grid-color: rgba(255, 255, 255, 0.03);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] {
+  --bg-0: #f4f6fb;
+  --bg-1: #ffffff;
+  --bg-2: #edf2f7;
+  --bg-3: #e2e8f0;
+  --line: #cbd5e1;
+  --line-soft: #e2e8f0;
+
+  --ink: #0f172a;
+  --ink-dim: #475569;
+  --ink-faint: #64748b;
+
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.1);
+  --accent-glow: rgba(79, 70, 229, 0.25);
+
+  --cyan: #0891b2;
+  --amber: #d97706;
+  --rose: #e11d48;
+  --mint: #059669;
+
+  --shadow-1: 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-2: 0 10px 25px -5px rgba(0,0,0,0.08);
+  --shadow-glow: 0 0 0 1px rgba(79, 70, 229, 0.3), 0 0 15px rgba(79, 70, 229, 0.15);
+
+  --bg-grid-color: rgba(15, 23, 42, 0.03);
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ transition: background-color .3s var(--ease), color .3s var(--ease); }
+body{
+  font-family:'Manrope', system-ui, sans-serif;
+  background:
+    radial-gradient(1000px 500px at 85% -10%, var(--accent-soft), transparent 60%),
+    radial-gradient(800px 400px at 0% 110%, rgba(6,182,212,0.08), transparent 55%),
+    linear-gradient(var(--bg-grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid-color) 1px, transparent 1px),
+    var(--bg-0);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px, 100% 100%;
+  color: var(--ink);
+  min-height:100vh;
+  line-height:1.5;
+  padding: var(--sp-6) var(--sp-6);
+  font-size: var(--fs-base);
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: absolute; top: -100px; right: -100px; width: 450px; height: 450px;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+  border-radius: 50%; pointer-events: none; z-index: 0;
+}
+body::after {
+  content: '';
+  position: absolute; bottom: -80px; left: -80px; width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(6,182,212,0.08) 0%, transparent 70%);
+  border-radius: 50%; pointer-events: none; z-index: 0;
+}
+
+::selection{ background: var(--accent); color:#fff; }
+::-webkit-scrollbar{ width:8px; height:8px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background: var(--line); border-radius: var(--r-pill); }
+::-webkit-scrollbar-thumb:hover{ background: var(--accent); }
+button, input, select{ font-family: inherit; color: inherit; }
+:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+
+.shell{ max-width:1440px; margin:0 auto; display:flex; flex-direction:column; gap: var(--sp-5); position:relative; z-index:1; }
+
+header{
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: var(--sp-4);
+  background: var(--bg-1); border:1px solid var(--line); border-radius: var(--r-xl);
+  padding: var(--sp-5) var(--sp-6); box-shadow: var(--shadow-2);
+  position:relative; overflow:hidden;
+  transition: background .3s var(--ease), border-color .3s var(--ease);
+}
+header::before{
+  content:''; position:absolute; right:-50px; top:-50px; width:220px; height:220px;
+  background: conic-gradient(from 210deg, var(--accent-soft), transparent 75%);
+  border-radius:50%; pointer-events:none;
+}
+.brand-wrapper { display:flex; align-items:center; gap: var(--sp-4); z-index:1; }
+.app-logo {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  border-radius: var(--r-lg);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-glow); color: #ffffff; flex-shrink: 0;
+}
+.app-logo svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.brand{ display:flex; flex-direction:column; gap:3px; }
+.brand .eyebrow{
+  font-family:'JetBrains Mono', monospace; font-size: var(--fs-xs); letter-spacing:0.12em;
+  color: var(--cyan); text-transform:uppercase; font-weight:700; display:flex; align-items:center; gap: 6px;
+}
+.brand h1{ font-size: var(--fs-xl); font-weight:800; letter-spacing:-0.02em; color: var(--ink); }
+.brand p{ color: var(--ink-dim); font-size: var(--fs-sm); }
+
+.header-right { display:flex; align-items:center; gap: var(--sp-3); z-index:1; flex-wrap:wrap; }
+.badges{ display:flex; gap: var(--sp-2); flex-wrap:wrap; }
+.badge{
+  font-size: var(--fs-xs); font-weight:600; color: var(--accent);
+  background: var(--accent-soft); border:1px solid var(--accent-glow);
+  padding: 4px var(--sp-3); border-radius: var(--r-pill);
+  display:inline-flex; align-items:center; gap: 6px;
+}
+
+.theme-toggle {
+  display: flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px;
+  background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: var(--r-pill); cursor: pointer;
+  color: var(--ink); transition: all 0.2s var(--ease);
+}
+.theme-toggle:hover { background: var(--bg-3); border-color: var(--accent); transform: scale(1.05); }
+.theme-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Golden ratio column split: 1 : φ (38.2% : 61.8%) */
+.layout{
+  display:grid;
+  grid-template-columns: minmax(320px, 1fr) 1.618fr;
+  gap: var(--sp-5);
+  align-items:start;
+}
+@media (max-width:1040px){ .layout{ grid-template-columns:1fr; } body{ padding: var(--sp-4); } }
+
+.panel{
+  background: var(--bg-1); border:1px solid var(--line); border-radius: var(--r-xl);
+  padding: var(--sp-5); box-shadow: var(--shadow-2);
+  transition: background .3s var(--ease), border-color .3s var(--ease);
+}
+.panel-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding-bottom: var(--sp-4); margin-bottom: var(--sp-4); border-bottom:1px solid var(--line-soft);
+}
+.panel-head h2{ font-size: var(--fs-md); font-weight:700; display:flex; align-items:center; gap: var(--sp-2); color: var(--ink); }
+
+label{ display:block; font-size: var(--fs-xs); font-weight:700; color: var(--ink-dim); text-transform:uppercase; letter-spacing:0.05em; margin-bottom: var(--sp-2); }
+input[type=number], input[type=text]{
+  width:100%; background: var(--bg-0); border:1px solid var(--line); border-radius: var(--r-md);
+  color: var(--ink); padding: 8px var(--sp-3); font-size: var(--fs-sm);
+  transition: border-color .15s var(--ease), box-shadow .15s var(--ease), background-color .15s;
+}
+input:hover{ border-color: var(--ink-faint); }
+input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft); outline:none; }
+
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.field{ margin-bottom: var(--sp-4); }
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap: 8px;
+  border:none; border-radius: var(--r-md); font-weight:700; font-size: var(--fs-sm);
+  padding: 10px var(--sp-4); cursor:pointer; transition: transform .12s var(--ease), filter .15s var(--ease), background .15s;
+  -webkit-tap-highlight-color:transparent; white-space: nowrap;
+}
+.btn:active{ transform: scale(0.97); }
+.btn-block{ width:100%; }
+.btn-primary{ background: linear-gradient(135deg, var(--accent), #8b5cf6); color:#fff; box-shadow: var(--shadow-glow); }
+.btn-primary:hover{ filter:brightness(1.1); }
+.btn-ghost{ background: var(--bg-2); color: var(--ink); border:1px solid var(--line); }
+.btn-ghost:hover{ background: var(--bg-3); border-color: var(--ink-faint); }
+.btn-auto{ background: rgba(6,182,212,0.12); color: var(--cyan); border:1px solid rgba(6,182,212,0.3); }
+.btn-auto:hover{ background: rgba(6,182,212,0.22); }
+.btn-danger{ background: rgba(244,63,94,0.12); color: var(--rose); border:1px solid rgba(244,63,94,0.3); }
+.btn-danger:hover{ background: rgba(244,63,94,0.22); }
+.btn-export{ background: var(--mint); color:#ffffff; }
+.btn-export:hover{ filter:brightness(1.1); }
+.btn-sm{ padding: 6px var(--sp-3); font-size: var(--fs-xs); }
+
+.elements-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: var(--sp-2);
+}
+.elements-list{
+  max-height:200px; overflow-y:auto; border:1px solid var(--line); border-radius: var(--r-md);
+  background: var(--bg-0); padding: var(--sp-2); margin-bottom: var(--sp-4);
+}
+.el-row{
+  display:grid; grid-template-columns: 16px 1fr 60px 26px; gap: var(--sp-2); align-items:center;
+  padding: 4px var(--sp-2); border-radius: var(--r-sm); transition: background .15s;
+}
+.el-row:hover{ background: var(--bg-2); }
+.swatch{ width:14px; height:14px; border-radius:4px; }
+.el-row input[type=text]{ padding: 4px 8px; font-size: var(--fs-sm); background:transparent; border-color:transparent; }
+.el-row input[type=text]:hover, .el-row input[type=text]:focus{ border-color: var(--line); background: var(--bg-1); }
+.el-row input[type=number]{ padding: 4px 6px; font-size: var(--fs-sm); text-align:center; }
+
+.btn-remove-el {
+  background: transparent; border: none; color: var(--ink-faint); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border-radius: var(--r-sm); transition: all 0.15s; font-size: 13px;
+}
+.btn-remove-el:hover { background: rgba(244,63,94,0.18); color: var(--rose); }
+
+.summary{
+  background: var(--bg-0); border:1px solid var(--line); border-radius: var(--r-md);
+  padding: var(--sp-4); margin-bottom: var(--sp-4); font-size: var(--fs-sm);
+}
+.summary .row{ display:flex; justify-content:space-between; padding: 3px 0; color: var(--ink-dim); }
+.summary .row strong{ color: var(--ink); font-family:'JetBrains Mono', monospace; }
+.summary .divider{ border-top:1px dashed var(--line); margin: var(--sp-2) 0; }
+.status-pill{ font-weight:700; padding: 2px var(--sp-3); border-radius: var(--r-pill); font-size: var(--fs-xs); }
+.status-pill.ok{ background: rgba(16,185,129,0.16); color: var(--mint); }
+.status-pill.bad{ background: rgba(244,63,94,0.16); color: var(--rose); }
+.advice{ font-size: var(--fs-xs); color: var(--ink-faint); margin-top: 6px; }
+
+.hint{ font-size: var(--fs-xs); color: var(--ink-faint); text-align:center; margin-top: var(--sp-3); }
+
+.output-head{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: var(--sp-3); margin-bottom:0; border:none; padding-bottom:0; }
+.export-row{ display:flex; gap: var(--sp-2); align-items:center; flex-wrap:wrap; }
+
+.custom-select-wrapper { position: relative; display: inline-block; }
+.custom-select {
+  appearance: none; -webkit-appearance: none; -moz-appearance: none;
+  background-color: var(--bg-0); border: 1px solid var(--line); border-radius: var(--r-md);
+  color: var(--ink); padding: 7px 32px 7px var(--sp-3); font-size: var(--fs-xs); font-weight: 600;
+  cursor: pointer; transition: all 0.15s var(--ease); width: auto;
+}
+.custom-select:hover { border-color: var(--accent); background-color: var(--bg-2); }
+.custom-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.custom-select option { background-color: var(--bg-1); color: var(--ink); padding: 8px; }
+.custom-select-wrapper::after {
+  content: ''; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid var(--ink-dim); pointer-events: none;
+}
+
+.stats{
+  display:flex; gap: var(--sp-5); flex-wrap:wrap; font-size: var(--fs-xs); color: var(--ink-dim);
+  background: var(--bg-0); border:1px solid var(--line); border-radius: var(--r-md);
+  padding: var(--sp-3) var(--sp-4); margin: var(--sp-4) 0;
+}
+.stats span b{ color: var(--ink); font-family:'JetBrains Mono', monospace; }
+
+.arrays-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sp-5); }
+.array-card{
+  background: var(--bg-0); border:1px solid var(--line); border-radius: var(--r-lg);
+  padding: var(--sp-4); transition: border-color .15s;
+}
+.array-card:hover{ border-color: var(--accent); }
+.array-card-head{ display:flex; align-items:center; justify-content:space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.array-title{
+  background:transparent; border:1px solid transparent; color: var(--cyan); font-size: var(--fs-md);
+  font-weight:700; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); width:100%;
+}
+.array-title:hover, .array-title:focus{ border-color: var(--line); background: var(--bg-1); }
+.dim-tag{ font-size: var(--fs-xs); color: var(--ink-faint); white-space:nowrap; font-family:'JetBrains Mono', monospace; }
+
+.matrix{ width:100%; border-collapse:separate; border-spacing: var(--sp-2); table-layout:fixed; }
+.cell{
+  background: var(--bg-2); border-radius: var(--r-sm); height:50px; text-align:center; vertical-align:middle;
+  font-size: var(--fs-sm); font-weight:700; cursor:pointer; user-select:none;
+  transition: transform .1s var(--ease), box-shadow .1s var(--ease);
+  position:relative;
+}
+.cell:hover{ transform: scale(1.045); box-shadow: var(--shadow-1); z-index: 1; }
+.cell.fixed{ box-shadow: inset 0 0 0 2px var(--amber); }
+.cell.fixed::after{ content:'📌'; font-size:9px; position:absolute; top:1px; right:2px; }
+.cell.banned{ box-shadow: inset 0 0 0 2px var(--rose); }
+.cell.banned::after{ content:'🚫'; font-size:9px; position:absolute; top:1px; right:2px; }
+.cell.hl{ transform: scale(1.08); box-shadow:0 0 14px currentColor; z-index:2; }
+.cell .lbl{ display:block; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 3px; font-size: var(--fs-sm); }
+.cell .sub{ font-size:10px; opacity:0.8; font-family:'JetBrains Mono', monospace; }
+
+.empty-state{
+  grid-column:1/-1; background: rgba(244,63,94,0.06); border:1px solid var(--rose);
+  padding: var(--sp-5); border-radius: var(--r-lg); text-align:center;
+}
+.empty-state h3{ color: var(--rose); margin-bottom: var(--sp-2); font-size: var(--fs-md); }
+.empty-state p{ color: var(--ink-dim); font-size: var(--fs-sm); }
+
+.toasts{ position:fixed; bottom: var(--sp-5); right: var(--sp-5); display:flex; flex-direction:column; gap: var(--sp-2); z-index:2000; pointer-events:none; }
+.toast{
+  background: var(--bg-1); border:1px solid var(--accent); color: var(--ink);
+  padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); box-shadow: var(--shadow-2);
+  display:flex; align-items:center; gap: var(--sp-3); font-size: var(--fs-sm); font-weight:600;
+  transform: translateX(130%); transition: transform .3s var(--ease); pointer-events:auto;
+}
+.toast.show{ transform:translateX(0); }
+.toast.success{ border-color: var(--mint); }
+.toast.info{ border-color: var(--cyan); }
+.toast.warning{ border-color: var(--amber); }
+
+.overlay{
+  position:fixed; inset:0; background: rgba(9,13,22,0.7); backdrop-filter: blur(6px);
+  display:none; justify-content:center; align-items:center; z-index:1000;
+}
+.modal{
+  background: var(--bg-1); border:1px solid var(--line); padding: var(--sp-5); border-radius: var(--r-xl);
+  width:380px; box-shadow: var(--shadow-2);
+}
+.modal h4{ margin-bottom: var(--sp-3); font-size: var(--fs-md); color: var(--ink); }
+.warn-box{
+  background: rgba(245,158,11,0.12); border:1px solid var(--amber); color: var(--amber);
+  padding: var(--sp-3); border-radius: var(--r-md); font-size: var(--fs-xs); margin-top: var(--sp-3); display:none;
+}
+.modal-actions{ display:grid; grid-template-columns:1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-4); }
+.modal-close{ margin-top: var(--sp-3); text-align:right; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header>
+    <div class="brand-wrapper">
+      <div class="app-logo">
+        <svg viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>
+      </div>
+      <div class="brand">
+        <span class="eyebrow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Time Table Engine
+        </span>
+        <h1>Time Table Generator</h1>
+        <p>Distribute items across conflict-free timetables with golden ratio balance.</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="badges">
+        <span class="badge">⚡ Sub-ms solver</span>
+        <span class="badge">🚫 Pin &amp; Ban</span>
+        <span class="badge">📊 CSV Export</span>
+      </div>
+      <button class="theme-toggle" id="btnThemeToggle" title="Toggle light/dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>⚙️ Parameters</h2>
+        <button class="btn btn-ghost btn-sm" id="btnReset">Reset</button>
+      </div>
+
+      <div class="grid2">
+        <div><label for="numArrays">Arrays (N)</label><input type="number" id="numArrays" value="3" min="1" max="15"></div>
+        <div><label for="numElements">Elements (M)</label><input type="number" id="numElements" value="6" min="1" max="50"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="numRows">Rows (A)</label><input type="number" id="numRows" value="2" min="1" max="15"></div>
+        <div><label for="numCols">Cols (B)</label><input type="number" id="numCols" value="3" min="1" max="15"></div>
+      </div>
+
+      <button class="btn btn-auto btn-block" id="btnAuto" style="margin-bottom:var(--sp-3);">⚡ Auto-regulate frequencies</button>
+
+      <div class="elements-header">
+        <label style="margin-bottom:0;">Elements &amp; Frequencies</label>
+        <button class="btn btn-auto btn-sm" id="btnAddElement">➕ Add Element</button>
+      </div>
+      <div class="elements-list" id="elementsContainer"></div>
+
+      <div class="summary" id="summaryCard">
+        <div class="row"><span>Total slots</span><strong id="lblSlots">3 × 2 × 3 = 18</strong></div>
+        <div class="row"><span>Sum frequencies</span><strong id="lblFreq">18</strong></div>
+        <div class="divider"></div>
+        <div class="row"><span>Capacity</span><span id="lblStatus" class="status-pill ok">Sufficient</span></div>
+        <div class="advice" id="lblAdvice">All grid slots are accounted for.</div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btnSolve">🗓️ Generate Timetable</button>
+      <div class="hint">Click any cell to 📌 <strong>fix</strong> or 🚫 <strong>ban</strong> an element.</div>
+    </section>
+
+    <section class="panel">
+      <div class="output-head">
+        <h2 style="font-size:var(--fs-md); font-weight:700;">📊 Generated Schedules</h2>
+        <div class="export-row">
+          <div class="custom-select-wrapper">
+            <select id="exportFormat" class="custom-select">
+              <option value="horizontal">Horizontal CSV</option>
+              <option value="vertical">Vertical CSV</option>
+              <option value="individual">Individual files</option>
+            </select>
+          </div>
+          <button class="btn btn-export btn-sm" id="btnExport">📥 Export CSV</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <span>Status: <b id="statStatus">Ready</b></span>
+        <span>Solve time: <b id="statTime">0 ms</b></span>
+        <span>Total slots: <b id="statSlots">18</b></span>
+        <span>Fixed: <b id="statFixed">0</b></span>
+        <span>Banned rules: <b id="statBanned">0</b></span>
+      </div>
+
+      <div id="arraysContainer" class="arrays-grid"></div>
+    </section>
+  </div>
+</div>
+
+<div class="toasts" id="toastContainer"></div>
+
+<div id="fixModal" class="overlay">
+  <div class="modal">
+    <h4 id="modalTitle">Fix or ban element</h4>
+    <div class="field">
+      <label for="modalElemSelect">Target element</label>
+      <div class="custom-select-wrapper" style="display:block; width:100%;">
+        <select id="modalElemSelect" class="custom-select" style="width:100%;"></select>
+      </div>
+    </div>
+    <div id="modalConflict" class="warn-box"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-sm" id="btnFix">📌 Fix to cell</button>
+      <button class="btn btn-danger btn-sm" id="btnBanCell">🚫 Ban from cell</button>
+      <button class="btn btn-danger btn-sm" id="btnBanArray">🛑 Ban from array</button>
+      <button class="btn btn-ghost btn-sm" id="btnClearRules">❌ Clear rules</button>
+    </div>
+    <div class="modal-close"><button class="btn btn-ghost btn-sm" id="btnCloseModal">Cancel</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PALETTE = [
+    '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6',
+    '#06b6d4', '#f97316', '#14b8a6', '#d946ef', '#eab308',
+    '#3b82f6', '#84cc16', '#ef4444', '#a855f7', '#00d2d3'
+  ];
+  const colorOf = e => PALETTE[(e - 1) % PALETTE.length];
+
+  const $ = id => document.getElementById(id);
+  const dom = {
+    numArrays: $('numArrays'), numElements: $('numElements'), numRows: $('numRows'), numCols: $('numCols'),
+    elementsContainer: $('elementsContainer'), btnAddElement: $('btnAddElement'),
+    lblSlots: $('lblSlots'), lblFreq: $('lblFreq'), lblStatus: $('lblStatus'), lblAdvice: $('lblAdvice'),
+    statStatus: $('statStatus'), statTime: $('statTime'), statSlots: $('statSlots'), statFixed: $('statFixed'), statBanned: $('statBanned'),
+    arraysContainer: $('arraysContainer'),
+    toastContainer: $('toastContainer'),
+    modal: $('fixModal'), modalTitle: $('modalTitle'), modalElemSelect: $('modalElemSelect'), modalConflict: $('modalConflict'),
+    exportFormat: $('exportFormat'),
+    btnThemeToggle: $('btnThemeToggle'), iconSun: $('iconSun'), iconMoon: $('iconMoon')
+  };
+
+  // ---- state ----
+  let elementNames = {};
+  let arrayNames = {};
+  let fixedSlots = {};
+  let bannedCellSlots = {};
+  let bannedArrayElements = {};
+  let activeTarget = null;
+  let currentSolution = null;
+  let elemCellIndex = {};
+  let lastHovered = null;
+
+  // ---- theme ----
+  function initTheme() {
+    const saved = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setTheme(saved || (prefersDark ? 'dark' : 'light'));
+  }
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    dom.iconSun.style.display = theme === 'light' ? 'none' : 'block';
+    dom.iconMoon.style.display = theme === 'light' ? 'block' : 'none';
+  }
+  dom.btnThemeToggle.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    setTheme(current === 'light' ? 'dark' : 'light');
+  });
+
+  function showToast(msg, type = 'success') {
+    const icon = type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️';
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.innerHTML = `<span>${icon}</span><span></span>`;
+    t.lastElementChild.textContent = msg;
+    dom.toastContainer.appendChild(t);
+    requestAnimationFrame(() => t.classList.add('show'));
+    setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2800);
+  }
+
+  function dims() {
+    return {
+      N: Math.max(1, parseInt(dom.numArrays.value) || 1),
+      A: Math.max(1, parseInt(dom.numRows.value) || 1),
+      B: Math.max(1, parseInt(dom.numCols.value) || 1),
+      M: Math.max(1, parseInt(dom.numElements.value) || 1)
+    };
+  }
+
+  function onConfigStructureChange() { syncElementsList(); updateSummary(); }
+
+  function syncElementsList() {
+    const { N, A, B, M } = dims();
+    const totalSlots = N * A * B;
+    const base = Math.floor(totalSlots / M), rem = totalSlots % M;
+
+    const frag = document.createDocumentFragment();
+    for (let e = 1; e <= M; e++) {
+      if (!elementNames[e]) elementNames[e] = `Elem ${e}`;
+      const existing = $(`freq_${e}`);
+      const val = existing ? existing.value : base + (e <= rem ? 1 : 0);
+
+      const row = document.createElement('div');
+      row.className = 'el-row';
+      row.innerHTML =
+        `<span class="swatch" style="background:${colorOf(e)}"></span>
+         <input type="text" id="name_elem_${e}" data-e="${e}" value="${elementNames[e]}" placeholder="Elem ${e}">
+         <input type="number" id="freq_${e}" data-e="${e}" value="${val}" min="0" max="${totalSlots}">
+         <button class="btn-remove-el" data-remove="${e}" title="Remove element">✕</button>`;
+      frag.appendChild(row);
+    }
+    dom.elementsContainer.replaceChildren(frag);
+    for (let k = 0; k < N; k++) if (!arrayNames[k]) arrayNames[k] = `Array ${k + 1}`;
+  }
+
+  function addElement() {
+    let currentM = parseInt(dom.numElements.value) || 1;
+    currentM += 1;
+    dom.numElements.value = currentM;
+    elementNames[currentM] = `Elem ${currentM}`;
+    syncElementsList();
+    updateSummary();
+    solveAndRender(true);
+    showToast(`Added Elem ${currentM}`, 'info');
+  }
+
+  function removeElement(eId) {
+    const currentM = parseInt(dom.numElements.value) || 1;
+    if (currentM <= 1) {
+      showToast('Cannot remove element. Minimum 1 element required.', 'warning');
+      return;
+    }
+
+    // Shift remaining element ids down so they stay contiguous 1..M-1
+    const newNames = {};
+    let newIdx = 1;
+    for (let e = 1; e <= currentM; e++) {
+      if (e === eId) continue;
+      newNames[newIdx] = elementNames[e] || `Elem ${e}`;
+      newIdx++;
+    }
+    elementNames = newNames;
+    dom.numElements.value = currentM - 1;
+
+    // Every id shifted, so any existing fix/ban rule (keyed by old ids) is
+    // now pointing at the wrong element — safest to clear them all rather
+    // than silently misapply a rule to the wrong element.
+    fixedSlots = {};
+    bannedCellSlots = {};
+    bannedArrayElements = {};
+
+    syncElementsList();
+    updateSummary();
+    solveAndRender(true);
+    showToast(`Removed Elem ${eId}`, 'warning');
+  }
+
+  // delegated: one listener for the whole dynamic elements list
+  dom.elementsContainer.addEventListener('input', (ev) => {
+    const t = ev.target;
+    const e = t.dataset.e;
+    if (!e) return;
+    if (t.type === 'text') elementNames[e] = t.value;
+    else updateSummary();
+  });
+  dom.elementsContainer.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.btn-remove-el');
+    if (btn) {
+      const eId = parseInt(btn.dataset.remove);
+      if (eId) removeElement(eId);
+    }
+  });
+  dom.btnAddElement.addEventListener('click', addElement);
+
+  function autoRegulate() {
+    const { N, A, B, M } = dims();
+    const totalSlots = N * A * B;
+    const base = Math.floor(totalSlots / M), rem = totalSlots % M;
+    for (let e = 1; e <= M; e++) {
+      const input = $(`freq_${e}`);
+      if (input) input.value = base + (e <= rem ? 1 : 0);
+    }
+    updateSummary();
+    solveAndRender(true);
+    showToast('Frequencies auto-regulated to fill slots.', 'success');
+  }
+
+  function updateSummary() {
+    const { N, A, B, M } = dims();
+    const totalSlots = N * A * B;
+    let totalFreq = 0;
+    for (let e = 1; e <= M; e++) totalFreq += parseInt($(`freq_${e}`)?.value || 0);
+
+    dom.lblSlots.textContent = `${N} × ${A} × ${B} = ${totalSlots}`;
+    dom.lblFreq.textContent = totalFreq;
+
+    const diff = totalSlots - totalFreq;
+    if (N > M) {
+      dom.lblStatus.className = 'status-pill bad'; dom.lblStatus.textContent = `N (${N}) > M (${M})`;
+      dom.lblAdvice.textContent = `⚠️ Impossible: ${N} arrays require at least ${N} distinct elements for position uniqueness. Click "➕ Add Element" until M ≥ ${N}.`;
+    } else if (diff === 0) {
+      dom.lblStatus.className = 'status-pill ok'; dom.lblStatus.textContent = 'Exact match';
+      dom.lblAdvice.textContent = `All ${totalSlots} slots are exactly fulfilled.`;
+    } else if (diff < 0) {
+      dom.lblStatus.className = 'status-pill ok'; dom.lblStatus.textContent = `Excess +${-diff}`;
+      dom.lblAdvice.textContent = `Excess of ${-diff}. Slots fill up to grid capacity (${totalSlots}).`;
+    } else {
+      dom.lblStatus.className = 'status-pill bad'; dom.lblStatus.textContent = `Deficit -${diff}`;
+      dom.lblAdvice.textContent = `Need ${diff} more frequencies to fill all ${totalSlots} slots.`;
+    }
+  }
+
+  // ---- solver ----
+  class EvenCSPSolver {
+    constructor(N, A, B, M, targetFreqs, fixedSlots, bannedCellSlots, bannedArrayElements) {
+      Object.assign(this, { N, A, B, M, targetFreqs, fixedSlots, bannedCellSlots, bannedArrayElements });
+      this.steps = 0;
+      this.MAX_STEPS = 50000; // safeguard against runaway backtracking on the main thread
+    }
+    solve() {
+      const { N, A, B, M } = this;
+      if (N > M) return null; // pigeonhole: position uniqueness needs at least N distinct elements
+
+      const grid = Array.from({ length: N }, () => Array.from({ length: A }, () => new Array(B).fill(0)));
+      const remaining = { ...this.targetFreqs };
+      const arrCount = Array.from({ length: N }, () => new Array(M + 1).fill(0));
+
+      for (const key in this.fixedSlots) {
+        const [k, i, j] = key.split('_').map(Number);
+        const elem = this.fixedSlots[key];
+        if (k < N && i < A && j < B) { grid[k][i][j] = elem; remaining[elem]--; arrCount[k][elem]++; }
+      }
+
+      const unassigned = [];
+      for (let k = 0; k < N; k++) for (let i = 0; i < A; i++) for (let j = 0; j < B; j++)
+        if (grid[k][i][j] === 0) unassigned.push({ k, i, j });
+
+      const isValid = (k, i, j, elem) => {
+        if (remaining[elem] <= 0) return false;
+        for (let ok = 0; ok < N; ok++) if (grid[ok][i][j] === elem) return false;
+        const ck = `${k}_${i}_${j}`;
+        if (this.bannedCellSlots[ck]?.has(elem)) return false;
+        if (this.bannedArrayElements[k]?.has(elem)) return false;
+        return true;
+      };
+
+      const backtrack = (idx) => {
+        if (++this.steps > this.MAX_STEPS) return false;
+        if (idx === unassigned.length) return true;
+        const { k, i, j } = unassigned[idx];
+        const candidates = [];
+        for (let e = 1; e <= M; e++) {
+          if (!isValid(k, i, j, e)) continue;
+          let penalty = 0;
+          if (i > 0 && grid[k][i - 1][j] === e) penalty += 20;
+          if (j > 0 && grid[k][i][j - 1] === e) penalty += 20;
+          candidates.push({ e, score: remaining[e] * 10 - arrCount[k][e] * 15 - penalty });
+        }
+        candidates.sort((a, b) => b.score - a.score);
+        for (const { e } of candidates) {
+          grid[k][i][j] = e; remaining[e]--; arrCount[k][e]++;
+          if (backtrack(idx + 1)) return true;
+          grid[k][i][j] = 0; remaining[e]++; arrCount[k][e]--;
+        }
+        return false;
+      };
+
+      return backtrack(0) ? grid : null;
+    }
+  }
+
+  function solveAndRender(userInitiated = false) {
+    const { N, A, B, M } = dims();
+    const targetFreqs = {}; let sumFreq = 0;
+    for (let e = 1; e <= M; e++) { const v = parseInt($(`freq_${e}`)?.value || 0); targetFreqs[e] = v; sumFreq += v; }
+    const totalSlots = N * A * B;
+
+    if (N > M) {
+      dom.statStatus.textContent = 'Impossible (N > M)';
+      dom.arraysContainer.replaceChildren();
+      const box = document.createElement('div');
+      box.className = 'empty-state';
+      box.innerHTML = `<h3>⚠️ Position uniqueness impossible (N = ${N} > M = ${M})</h3>
+                       <p>You have ${N} arrays, but only ${M} distinct elements. Since no two arrays can share an element at the same cell position (i, j), you need <strong>at least ${N} elements</strong>.</p>`;
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-auto btn-sm'; btn.style.marginTop = 'var(--sp-3)';
+      btn.textContent = `➕ Add elements until M = ${N}`;
+      btn.onclick = () => { while (dims().M < N) addElement(); };
+      box.appendChild(btn);
+      dom.arraysContainer.appendChild(box);
+      if (userInitiated) showToast(`Impossible: need M >= N (${N} elements required for ${N} arrays)`, 'warning');
+      return;
+    }
+
+    if (sumFreq < totalSlots) {
+      const diff = totalSlots - sumFreq;
+      dom.statStatus.textContent = 'Deficit';
+      dom.arraysContainer.replaceChildren();
+      const box = document.createElement('div');
+      box.className = 'empty-state';
+      box.innerHTML = `<h3>⚠️ Insufficient frequencies</h3><p>Total frequencies (${sumFreq}) &lt; total slots (${totalSlots}). Need ${diff} more.</p>`;
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-auto btn-sm'; btn.style.marginTop = 'var(--sp-3)';
+      btn.textContent = '⚡ Auto-regulate now';
+      btn.onclick = autoRegulate;
+      box.appendChild(btn);
+      dom.arraysContainer.appendChild(box);
+      if (userInitiated) showToast(`Deficit — need ${diff} more frequencies`, 'warning');
+      return;
+    }
+
+    const t0 = performance.now();
+    const solution = new EvenCSPSolver(N, A, B, M, targetFreqs, fixedSlots, bannedCellSlots, bannedArrayElements).solve();
+    const t1 = performance.now();
+
+    dom.statTime.textContent = `${(t1 - t0).toFixed(2)} ms`;
+    dom.statSlots.textContent = totalSlots;
+    dom.statFixed.textContent = Object.keys(fixedSlots).length;
+    let bannedCount = 0;
+    for (const k in bannedCellSlots) bannedCount += bannedCellSlots[k].size;
+    for (const k in bannedArrayElements) bannedCount += bannedArrayElements[k].size;
+    dom.statBanned.textContent = bannedCount;
+
+    if (solution) {
+      currentSolution = solution;
+      dom.statStatus.textContent = 'Solved';
+      renderGrid(solution, N, A, B);
+      if (userInitiated) showToast('Timetables generated and balanced.', 'success');
+    } else {
+      dom.statStatus.textContent = 'Unsatisfiable';
+      dom.arraysContainer.replaceChildren();
+      const box = document.createElement('div');
+      box.className = 'empty-state';
+      box.innerHTML = `<h3>❌ Unsatisfiable constraints</h3><p>No valid placement satisfies uniqueness with the current fix/ban rules.</p>`;
+      dom.arraysContainer.appendChild(box);
+      if (userInitiated) showToast('No solution satisfies active constraints', 'warning');
+    }
+  }
+
+  function renderGrid(solution, N, A, B) {
+    const outerFrag = document.createDocumentFragment();
+    elemCellIndex = {};
+
+    for (let k = 0; k < N; k++) {
+      const title = arrayNames[k] || `Array ${k + 1}`;
+      const card = document.createElement('div');
+      card.className = 'array-card';
+
+      const head = document.createElement('div');
+      head.className = 'array-card-head';
+      head.innerHTML = `<input type="text" class="array-title" data-k="${k}" value="${title}" title="Rename schedule">
+                         <span class="dim-tag">${A}×${B}</span>`;
+      card.appendChild(head);
+
+      const table = document.createElement('table');
+      table.className = 'matrix';
+      table.dataset.k = k;
+
+      for (let i = 0; i < A; i++) {
+        const row = document.createElement('tr');
+        for (let j = 0; j < B; j++) {
+          const elemId = solution[k][i][j];
+          const cellKey = `${k}_${i}_${j}`;
+          const isFixed = cellKey in fixedSlots;
+          const isBanned = bannedCellSlots[cellKey]?.size > 0;
+
+          const cell = document.createElement('td');
+          cell.className = 'cell' + (isFixed ? ' fixed' : isBanned ? ' banned' : '');
+          cell.style.background = colorOf(elemId);
+          cell.style.color = '#ffffff';
+          cell.dataset.k = k; cell.dataset.i = i; cell.dataset.j = j; cell.dataset.elem = elemId;
+          cell.innerHTML = `<span class="lbl">${elementNames[elemId] || 'Elem ' + elemId}</span><span class="sub">(${i},${j})</span>`;
+
+          (elemCellIndex[elemId] ??= []).push(cell);
+          row.appendChild(cell);
+        }
+        table.appendChild(row);
+      }
+      card.appendChild(table);
+      outerFrag.appendChild(card);
+    }
+    dom.arraysContainer.replaceChildren(outerFrag);
+  }
+
+  // ---- delegated output-panel events (one listener each, not one per cell) ----
+  dom.arraysContainer.addEventListener('click', (ev) => {
+    if (ev.target.closest('.array-title')) return;
+    const cell = ev.target.closest('.cell');
+    if (cell) openFixModal(+cell.dataset.k, +cell.dataset.i, +cell.dataset.j, +cell.dataset.elem);
+  });
+  dom.arraysContainer.addEventListener('change', (ev) => {
+    const rename = ev.target.closest('.array-title');
+    if (rename) { arrayNames[rename.dataset.k] = rename.value; showToast('Schedule title updated', 'info'); }
+  });
+  dom.arraysContainer.addEventListener('mouseover', (ev) => {
+    const cell = ev.target.closest('.cell');
+    if (!cell || cell === lastHovered) return;
+    clearHighlight();
+    const elem = cell.dataset.elem;
+    (elemCellIndex[elem] || []).forEach(c => c.classList.add('hl'));
+    lastHovered = cell;
+  });
+  dom.arraysContainer.addEventListener('mouseleave', clearHighlight);
+  function clearHighlight() {
+    if (!lastHovered) return;
+    const elem = lastHovered.dataset.elem;
+    (elemCellIndex[elem] || []).forEach(c => c.classList.remove('hl'));
+    lastHovered = null;
+  }
+
+  // ---- fix/ban modal ----
+  function openFixModal(k, i, j, currentElem) {
+    activeTarget = { k, i, j };
+    const arrTitle = arrayNames[k] || `Array ${k + 1}`;
+    dom.modalTitle.textContent = `Cell (${i}, ${j}) in ${arrTitle}`;
+
+    const { M } = dims();
+    const frag = document.createDocumentFragment();
+    for (let e = 1; e <= M; e++) {
+      const opt = document.createElement('option');
+      opt.value = e; opt.textContent = elementNames[e] || `Element ${e}`;
+      if (e === currentElem) opt.selected = true;
+      frag.appendChild(opt);
+    }
+    dom.modalElemSelect.replaceChildren(frag);
+    checkConflict();
+    dom.modal.style.display = 'flex';
+  }
+
+  function checkConflict() {
+    if (!activeTarget) return;
+    const { k, i, j } = activeTarget;
+    const selected = parseInt(dom.modalElemSelect.value);
+    const { N } = dims();
+    let conflictArr = null;
+    for (let ok = 0; ok < N; ok++) {
+      if (ok === k) continue;
+      if (fixedSlots[`${ok}_${i}_${j}`] === selected) { conflictArr = arrayNames[ok] || `Array ${ok + 1}`; break; }
+    }
+    if (conflictArr) {
+      const name = elementNames[selected] || `Element ${selected}`;
+      dom.modalConflict.style.display = 'block';
+      dom.modalConflict.innerHTML = `⚠️ <strong>${name}</strong> is already fixed at (${i}, ${j}) in <strong>${conflictArr}</strong>.`;
+    } else {
+      dom.modalConflict.style.display = 'none';
+    }
+  }
+
+  function confirmRule(mode) {
+    if (!activeTarget) return;
+    const { k, i, j } = activeTarget;
+    const elem = parseInt(dom.modalElemSelect.value);
+    const key = `${k}_${i}_${j}`;
+    const elemName = elementNames[elem] || `Element ${elem}`;
+    const arrName = arrayNames[k] || `Array ${k + 1}`;
+
+    if (mode === 'fix') {
+      fixedSlots[key] = elem;
+      bannedCellSlots[key]?.delete(elem);
+      showToast(`Fixed (${i},${j}) in ${arrName} to ${elemName}`, 'success');
+    } else if (mode === 'ban_cell') {
+      delete fixedSlots[key];
+      (bannedCellSlots[key] ??= new Set()).add(elem);
+      showToast(`Banned ${elemName} from (${i},${j}) in ${arrName}`, 'warning');
+    } else if (mode === 'ban_array') {
+      delete fixedSlots[key];
+      (bannedArrayElements[k] ??= new Set()).add(elem);
+      showToast(`Banned ${elemName} from ${arrName}`, 'warning');
+    }
+    closeModal();
+    solveAndRender(true);
+  }
+
+  function clearRules() {
+    if (!activeTarget) return;
+    const { k, i, j } = activeTarget;
+    const key = `${k}_${i}_${j}`;
+    delete fixedSlots[key];
+    delete bannedCellSlots[key];
+    bannedArrayElements[k]?.clear();
+    closeModal();
+    solveAndRender(true);
+    showToast(`Cleared rules for (${i},${j})`, 'info');
+  }
+
+  function closeModal() { dom.modal.style.display = 'none'; activeTarget = null; }
+
+  // ---- export ----
+  function exportCSV() {
+    if (!currentSolution) { showToast('No solution to export yet', 'info'); return; }
+    const N = currentSolution.length, A = currentSolution[0].length, B = currentSolution[0][0].length;
+    const fmt = dom.exportFormat.value;
+    const nameOf = (k) => arrayNames[k] || `Array ${k + 1}`;
+    const elemOf = (e) => elementNames[e] || `Elem ${e}`;
+
+    if (fmt === 'horizontal') {
+      let csv = '';
+      const headers = [];
+      for (let k = 0; k < N; k++) { headers.push(`"${nameOf(k)}"`, ...Array(B - 1).fill('')); if (k < N - 1) headers.push(''); }
+      csv += headers.join(',') + '\n';
+      const subs = [];
+      for (let k = 0; k < N; k++) { for (let j = 0; j < B; j++) subs.push(`"Col ${j + 1}"`); if (k < N - 1) subs.push(''); }
+      csv += subs.join(',') + '\n';
+      for (let i = 0; i < A; i++) {
+        const row = [];
+        for (let k = 0; k < N; k++) {
+          for (let j = 0; j < B; j++) row.push(`"${elemOf(currentSolution[k][i][j])}"`);
+          if (k < N - 1) row.push('');
+        }
+        csv += row.join(',') + '\n';
+      }
+      download(csv, 'timetable_horizontal.csv');
+      showToast('Exported horizontal CSV', 'success');
+    } else if (fmt === 'vertical') {
+      let csv = '';
+      for (let k = 0; k < N; k++) {
+        csv += `"${nameOf(k)}"\n`;
+        for (let i = 0; i < A; i++) {
+          const row = []; for (let j = 0; j < B; j++) row.push(`"${elemOf(currentSolution[k][i][j])}"`);
+          csv += row.join(',') + '\n';
+        }
+        csv += '\n';
+      }
+      download(csv, 'timetable_vertical.csv');
+      showToast('Exported vertical CSV', 'success');
+    } else {
+      for (let k = 0; k < N; k++) {
+        let csv = `"${nameOf(k)}"\n`;
+        for (let i = 0; i < A; i++) {
+          const row = []; for (let j = 0; j < B; j++) row.push(`"${elemOf(currentSolution[k][i][j])}"`);
+          csv += row.join(',') + '\n';
+        }
+        download(csv, `${nameOf(k).toLowerCase().replace(/\s+/g, '_')}.csv`);
+      }
+      showToast(`Exported ${N} individual files`, 'success');
+    }
+  }
+
+  function download(content, filename) {
+    const blob = new Blob([content], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function resetDefaults() {
+    dom.numArrays.value = 3; dom.numRows.value = 2; dom.numCols.value = 3; dom.numElements.value = 6;
+    elementNames = {}; arrayNames = {}; fixedSlots = {}; bannedCellSlots = {}; bannedArrayElements = {};
+    syncElementsList(); updateSummary(); solveAndRender(true);
+    showToast('Reset to default timetable configuration', 'info');
+  }
+
+  // ---- wire up static controls ----
+  [dom.numArrays, dom.numElements, dom.numRows, dom.numCols].forEach(el =>
+    el.addEventListener('change', onConfigStructureChange));
+
+  $('btnAuto').addEventListener('click', autoRegulate);
+  $('btnSolve').addEventListener('click', () => solveAndRender(true));
+  $('btnReset').addEventListener('click', resetDefaults);
+  $('btnExport').addEventListener('click', exportCSV);
+  $('btnFix').addEventListener('click', () => confirmRule('fix'));
+  $('btnBanCell').addEventListener('click', () => confirmRule('ban_cell'));
+  $('btnBanArray').addEventListener('click', () => confirmRule('ban_array'));
+  $('btnClearRules').addEventListener('click', clearRules);
+  $('btnCloseModal').addEventListener('click', closeModal);
+  dom.modalElemSelect.addEventListener('change', checkConflict);
+  dom.modal.addEventListener('click', (ev) => { if (ev.target === dom.modal) closeModal(); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeModal(); });
+
+  // ---- init ----
+  initTheme();
+  syncElementsList();
+  updateSummary();
+  solveAndRender(false);
+})();
+</script>
+</body>
+</html>
