@@ -8,351 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236366f1'/><path d='M8 8h16v16H8z' fill='none' stroke='%23ffffff' stroke-width='2'/><path d='M8 14h16M14 8v16' stroke='%23818cf8' stroke-width='1.5'/><path d='M19 19c2.5 0 4.5-2 4.5-4.5S21.5 10 19 10s-4.5 2-4.5 4.5' fill='none' stroke='%2306b6d4' stroke-width='2' stroke-linecap='round'/><circle cx='21' cy='13' r='1.5' fill='%23f59e0b'/></svg>">
-<style>
-/* ============================================================
-   DESIGN TOKENS (Fibonacci / golden-ratio φ ≈ 1.618)
-   ============================================================ */
-:root {
-  --phi: 1.618;
-  --sp-1: 4px;  --sp-2: 6px;  --sp-3: 10px; --sp-4: 16px;
-  --sp-5: 24px; --sp-6: 38px; --sp-7: 62px;
-
-  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px; --r-pill: 999px;
-
-  --fs-xs: 12px; --fs-sm: 13.5px; --fs-base: 15px; --fs-md: 18px;
-  --fs-lg: 22px; --fs-xl: 28px; --fs-xxl: 36px;
-
-  --bg-0: #090d16;
-  --bg-1: #111726;
-  --bg-2: #182035;
-  --bg-3: #222c46;
-  --line: #2b3652;
-  --line-soft: #1f2940;
-
-  --ink: #f1f5f9;
-  --ink-dim: #94a3b8;
-  --ink-faint: #64748b;
-
-  --accent: #6366f1;
-  --accent-hover: #4f46e5;
-  --accent-soft: rgba(99, 102, 241, 0.15);
-  --accent-glow: rgba(99, 102, 241, 0.35);
-
-  --cyan: #06b6d4;
-  --amber: #f59e0b;
-  --rose: #f43f5e;
-  --mint: #10b981;
-
-  --shadow-1: 0 2px 5px rgba(0,0,0,0.3);
-  --shadow-2: 0 12px 32px -8px rgba(0,0,0,0.5);
-  --shadow-glow: 0 0 0 1px rgba(99, 102, 241, 0.4), 0 0 20px rgba(99, 102, 241, 0.2);
-
-  --bg-grid-color: rgba(255, 255, 255, 0.03);
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-theme="light"] {
-  --bg-0: #f4f6fb;
-  --bg-1: #ffffff;
-  --bg-2: #edf2f7;
-  --bg-3: #e2e8f0;
-  --line: #cbd5e1;
-  --line-soft: #e2e8f0;
-
-  --ink: #0f172a;
-  --ink-dim: #475569;
-  --ink-faint: #64748b;
-
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.1);
-  --accent-glow: rgba(79, 70, 229, 0.25);
-
-  --cyan: #0891b2;
-  --amber: #d97706;
-  --rose: #e11d48;
-  --mint: #059669;
-
-  --shadow-1: 0 2px 4px rgba(0,0,0,0.06);
-  --shadow-2: 0 10px 25px -5px rgba(0,0,0,0.08);
-  --shadow-glow: 0 0 0 1px rgba(79, 70, 229, 0.3), 0 0 15px rgba(79, 70, 229, 0.15);
-
-  --bg-grid-color: rgba(15, 23, 42, 0.03);
-}
-
-*{ box-sizing:border-box; margin:0; padding:0; }
-html{ transition: background-color .3s var(--ease), color .3s var(--ease); }
-body{
-  font-family:'Manrope', system-ui, sans-serif;
-  background:
-    radial-gradient(1000px 500px at 85% -10%, var(--accent-soft), transparent 60%),
-    radial-gradient(800px 400px at 0% 110%, rgba(6,182,212,0.08), transparent 55%),
-    linear-gradient(var(--bg-grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bg-grid-color) 1px, transparent 1px),
-    var(--bg-0);
-  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px, 100% 100%;
-  color: var(--ink);
-  min-height:100vh;
-  line-height:1.5;
-  padding: var(--sp-6) var(--sp-6);
-  font-size: var(--fs-base);
-  position: relative;
-  overflow-x: hidden;
-}
-
-body::before {
-  content: '';
-  position: absolute; top: -100px; right: -100px; width: 450px; height: 450px;
-  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
-  border-radius: 50%; pointer-events: none; z-index: 0;
-}
-body::after {
-  content: '';
-  position: absolute; bottom: -80px; left: -80px; width: 350px; height: 350px;
-  background: radial-gradient(circle, rgba(6,182,212,0.08) 0%, transparent 70%);
-  border-radius: 50%; pointer-events: none; z-index: 0;
-}
-
-::selection{ background: var(--accent); color:#fff; }
-::-webkit-scrollbar{ width:8px; height:8px; }
-::-webkit-scrollbar-track{ background:transparent; }
-::-webkit-scrollbar-thumb{ background: var(--line); border-radius: var(--r-pill); }
-::-webkit-scrollbar-thumb:hover{ background: var(--accent); }
-button, input, select{ font-family: inherit; color: inherit; }
-:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
-
-.shell{ max-width:1440px; margin:0 auto; display:flex; flex-direction:column; gap: var(--sp-5); position:relative; z-index:1; }
-
-header{
-  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: var(--sp-4);
-  background: var(--bg-1); border:1px solid var(--line); border-radius: var(--r-xl);
-  padding: var(--sp-5) var(--sp-6); box-shadow: var(--shadow-2);
-  position:relative; overflow:hidden;
-  transition: background .3s var(--ease), border-color .3s var(--ease);
-}
-header::before{
-  content:''; position:absolute; right:-50px; top:-50px; width:220px; height:220px;
-  background: conic-gradient(from 210deg, var(--accent-soft), transparent 75%);
-  border-radius:50%; pointer-events:none;
-}
-.brand-wrapper { display:flex; align-items:center; gap: var(--sp-4); z-index:1; }
-.app-logo {
-  width: 52px; height: 52px;
-  background: linear-gradient(135deg, var(--accent), var(--cyan));
-  border-radius: var(--r-lg);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: var(--shadow-glow); color: #ffffff; flex-shrink: 0;
-}
-.app-logo svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.brand{ display:flex; flex-direction:column; gap:3px; }
-.brand .eyebrow{
-  font-family:'JetBrains Mono', monospace; font-size: var(--fs-xs); letter-spacing:0.12em;
-  color: var(--cyan); text-transform:uppercase; font-weight:700; display:flex; align-items:center; gap: 6px;
-}
-.brand h1{ font-size: var(--fs-xl); font-weight:800; letter-spacing:-0.02em; color: var(--ink); }
-.brand p{ color: var(--ink-dim); font-size: var(--fs-sm); }
-
-.header-right { display:flex; align-items:center; gap: var(--sp-3); z-index:1; flex-wrap:wrap; }
-.badges{ display:flex; gap: var(--sp-2); flex-wrap:wrap; }
-.badge{
-  font-size: var(--fs-xs); font-weight:600; color: var(--accent);
-  background: var(--accent-soft); border:1px solid var(--accent-glow);
-  padding: 4px var(--sp-3); border-radius: var(--r-pill);
-  display:inline-flex; align-items:center; gap: 6px;
-}
-
-.theme-toggle {
-  display: flex; align-items: center; justify-content: center;
-  width: 42px; height: 42px;
-  background: var(--bg-2); border: 1px solid var(--line);
-  border-radius: var(--r-pill); cursor: pointer;
-  color: var(--ink); transition: all 0.2s var(--ease);
-}
-.theme-toggle:hover { background: var(--bg-3); border-color: var(--accent); transform: scale(1.05); }
-.theme-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-/* Golden ratio column split: 1 : φ (38.2% : 61.8%) */
-.layout{
-  display:grid;
-  grid-template-columns: minmax(320px, 1fr) 1.618fr;
-  gap: var(--sp-5);
-  align-items:start;
-}
-@media (max-width:1040px){ .layout{ grid-template-columns:1fr; } body{ padding: var(--sp-4); } }
-
-.panel{
-  background: var(--bg-1); border:1px solid var(--line); border-radius: var(--r-xl);
-  padding: var(--sp-5); box-shadow: var(--shadow-2);
-  transition: background .3s var(--ease), border-color .3s var(--ease);
-}
-.panel-head{
-  display:flex; align-items:center; justify-content:space-between;
-  padding-bottom: var(--sp-4); margin-bottom: var(--sp-4); border-bottom:1px solid var(--line-soft);
-}
-.panel-head h2{ font-size: var(--fs-md); font-weight:700; display:flex; align-items:center; gap: var(--sp-2); color: var(--ink); }
-
-label{ display:block; font-size: var(--fs-xs); font-weight:700; color: var(--ink-dim); text-transform:uppercase; letter-spacing:0.05em; margin-bottom: var(--sp-2); }
-input[type=number], input[type=text]{
-  width:100%; background: var(--bg-0); border:1px solid var(--line); border-radius: var(--r-md);
-  color: var(--ink); padding: 8px var(--sp-3); font-size: var(--fs-sm);
-  transition: border-color .15s var(--ease), box-shadow .15s var(--ease), background-color .15s;
-}
-input:hover{ border-color: var(--ink-faint); }
-input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft); outline:none; }
-
-.grid2{ display:grid; grid-template-columns:1fr 1fr; gap: var(--sp-3); margin-bottom: var(--sp-4); }
-.field{ margin-bottom: var(--sp-4); }
-
-.btn{
-  display:inline-flex; align-items:center; justify-content:center; gap: 8px;
-  border:none; border-radius: var(--r-md); font-weight:700; font-size: var(--fs-sm);
-  padding: 10px var(--sp-4); cursor:pointer; transition: transform .12s var(--ease), filter .15s var(--ease), background .15s;
-  -webkit-tap-highlight-color:transparent; white-space: nowrap;
-}
-.btn:active{ transform: scale(0.97); }
-.btn-block{ width:100%; }
-.btn-primary{ background: linear-gradient(135deg, var(--accent), #8b5cf6); color:#fff; box-shadow: var(--shadow-glow); }
-.btn-primary:hover{ filter:brightness(1.1); }
-.btn-ghost{ background: var(--bg-2); color: var(--ink); border:1px solid var(--line); }
-.btn-ghost:hover{ background: var(--bg-3); border-color: var(--ink-faint); }
-.btn-auto{ background: rgba(6,182,212,0.12); color: var(--cyan); border:1px solid rgba(6,182,212,0.3); }
-.btn-auto:hover{ background: rgba(6,182,212,0.22); }
-.btn-danger{ background: rgba(244,63,94,0.12); color: var(--rose); border:1px solid rgba(244,63,94,0.3); }
-.btn-danger:hover{ background: rgba(244,63,94,0.22); }
-.btn-export{ background: var(--mint); color:#ffffff; }
-.btn-export:hover{ filter:brightness(1.1); }
-.btn-sm{ padding: 6px var(--sp-3); font-size: var(--fs-xs); }
-
-.elements-header {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: var(--sp-2);
-}
-.elements-list{
-  max-height:200px; overflow-y:auto; border:1px solid var(--line); border-radius: var(--r-md);
-  background: var(--bg-0); padding: var(--sp-2); margin-bottom: var(--sp-4);
-}
-.el-row{
-  display:grid; grid-template-columns: 16px 1fr 60px 26px; gap: var(--sp-2); align-items:center;
-  padding: 4px var(--sp-2); border-radius: var(--r-sm); transition: background .15s;
-}
-.el-row:hover{ background: var(--bg-2); }
-.swatch{ width:14px; height:14px; border-radius:4px; }
-.el-row input[type=text]{ padding: 4px 8px; font-size: var(--fs-sm); background:transparent; border-color:transparent; }
-.el-row input[type=text]:hover, .el-row input[type=text]:focus{ border-color: var(--line); background: var(--bg-1); }
-.el-row input[type=number]{ padding: 4px 6px; font-size: var(--fs-sm); text-align:center; }
-
-.btn-remove-el {
-  background: transparent; border: none; color: var(--ink-faint); cursor: pointer;
-  display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
-  border-radius: var(--r-sm); transition: all 0.15s; font-size: 13px;
-}
-.btn-remove-el:hover { background: rgba(244,63,94,0.18); color: var(--rose); }
-
-.summary{
-  background: var(--bg-0); border:1px solid var(--line); border-radius: var(--r-md);
-  padding: var(--sp-4); margin-bottom: var(--sp-4); font-size: var(--fs-sm);
-}
-.summary .row{ display:flex; justify-content:space-between; padding: 3px 0; color: var(--ink-dim); }
-.summary .row strong{ color: var(--ink); font-family:'JetBrains Mono', monospace; }
-.summary .divider{ border-top:1px dashed var(--line); margin: var(--sp-2) 0; }
-.status-pill{ font-weight:700; padding: 2px var(--sp-3); border-radius: var(--r-pill); font-size: var(--fs-xs); }
-.status-pill.ok{ background: rgba(16,185,129,0.16); color: var(--mint); }
-.status-pill.bad{ background: rgba(244,63,94,0.16); color: var(--rose); }
-.advice{ font-size: var(--fs-xs); color: var(--ink-faint); margin-top: 6px; }
-
-.hint{ font-size: var(--fs-xs); color: var(--ink-faint); text-align:center; margin-top: var(--sp-3); }
-
-.output-head{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: var(--sp-3); margin-bottom:0; border:none; padding-bottom:0; }
-.export-row{ display:flex; gap: var(--sp-2); align-items:center; flex-wrap:wrap; }
-
-.custom-select-wrapper { position: relative; display: inline-block; }
-.custom-select {
-  appearance: none; -webkit-appearance: none; -moz-appearance: none;
-  background-color: var(--bg-0); border: 1px solid var(--line); border-radius: var(--r-md);
-  color: var(--ink); padding: 7px 32px 7px var(--sp-3); font-size: var(--fs-xs); font-weight: 600;
-  cursor: pointer; transition: all 0.15s var(--ease); width: auto;
-}
-.custom-select:hover { border-color: var(--accent); background-color: var(--bg-2); }
-.custom-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.custom-select option { background-color: var(--bg-1); color: var(--ink); padding: 8px; }
-.custom-select-wrapper::after {
-  content: ''; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-  width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent;
-  border-top: 5px solid var(--ink-dim); pointer-events: none;
-}
-
-.stats{
-  display:flex; gap: var(--sp-5); flex-wrap:wrap; font-size: var(--fs-xs); color: var(--ink-dim);
-  background: var(--bg-0); border:1px solid var(--line); border-radius: var(--r-md);
-  padding: var(--sp-3) var(--sp-4); margin: var(--sp-4) 0;
-}
-.stats span b{ color: var(--ink); font-family:'JetBrains Mono', monospace; }
-
-.arrays-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sp-5); }
-.array-card{
-  background: var(--bg-0); border:1px solid var(--line); border-radius: var(--r-lg);
-  padding: var(--sp-4); transition: border-color .15s;
-}
-.array-card:hover{ border-color: var(--accent); }
-.array-card-head{ display:flex; align-items:center; justify-content:space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
-.array-title{
-  background:transparent; border:1px solid transparent; color: var(--cyan); font-size: var(--fs-md);
-  font-weight:700; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); width:100%;
-}
-.array-title:hover, .array-title:focus{ border-color: var(--line); background: var(--bg-1); }
-.dim-tag{ font-size: var(--fs-xs); color: var(--ink-faint); white-space:nowrap; font-family:'JetBrains Mono', monospace; }
-
-.matrix{ width:100%; border-collapse:separate; border-spacing: var(--sp-2); table-layout:fixed; }
-.cell{
-  background: var(--bg-2); border-radius: var(--r-sm); height:50px; text-align:center; vertical-align:middle;
-  font-size: var(--fs-sm); font-weight:700; cursor:pointer; user-select:none;
-  transition: transform .1s var(--ease), box-shadow .1s var(--ease);
-  position:relative;
-}
-.cell:hover{ transform: scale(1.045); box-shadow: var(--shadow-1); z-index: 1; }
-.cell.fixed{ box-shadow: inset 0 0 0 2px var(--amber); }
-.cell.fixed::after{ content:'📌'; font-size:9px; position:absolute; top:1px; right:2px; }
-.cell.banned{ box-shadow: inset 0 0 0 2px var(--rose); }
-.cell.banned::after{ content:'🚫'; font-size:9px; position:absolute; top:1px; right:2px; }
-.cell.hl{ transform: scale(1.08); box-shadow:0 0 14px currentColor; z-index:2; }
-.cell .lbl{ display:block; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 3px; font-size: var(--fs-sm); }
-.cell .sub{ font-size:10px; opacity:0.8; font-family:'JetBrains Mono', monospace; }
-
-.empty-state{
-  grid-column:1/-1; background: rgba(244,63,94,0.06); border:1px solid var(--rose);
-  padding: var(--sp-5); border-radius: var(--r-lg); text-align:center;
-}
-.empty-state h3{ color: var(--rose); margin-bottom: var(--sp-2); font-size: var(--fs-md); }
-.empty-state p{ color: var(--ink-dim); font-size: var(--fs-sm); }
-
-.toasts{ position:fixed; bottom: var(--sp-5); right: var(--sp-5); display:flex; flex-direction:column; gap: var(--sp-2); z-index:2000; pointer-events:none; }
-.toast{
-  background: var(--bg-1); border:1px solid var(--accent); color: var(--ink);
-  padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); box-shadow: var(--shadow-2);
-  display:flex; align-items:center; gap: var(--sp-3); font-size: var(--fs-sm); font-weight:600;
-  transform: translateX(130%); transition: transform .3s var(--ease); pointer-events:auto;
-}
-.toast.show{ transform:translateX(0); }
-.toast.success{ border-color: var(--mint); }
-.toast.info{ border-color: var(--cyan); }
-.toast.warning{ border-color: var(--amber); }
-
-.overlay{
-  position:fixed; inset:0; background: rgba(9,13,22,0.7); backdrop-filter: blur(6px);
-  display:none; justify-content:center; align-items:center; z-index:1000;
-}
-.modal{
-  background: var(--bg-1); border:1px solid var(--line); padding: var(--sp-5); border-radius: var(--r-xl);
-  width:380px; box-shadow: var(--shadow-2);
-}
-.modal h4{ margin-bottom: var(--sp-3); font-size: var(--fs-md); color: var(--ink); }
-.warn-box{
-  background: rgba(245,158,11,0.12); border:1px solid var(--amber); color: var(--amber);
-  padding: var(--sp-3); border-radius: var(--r-md); font-size: var(--fs-xs); margin-top: var(--sp-3); display:none;
-}
-.modal-actions{ display:grid; grid-template-columns:1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-4); }
-.modal-close{ margin-top: var(--sp-3); text-align:right; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -378,6 +34,7 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
         <span class="badge">🚫 Pin &amp; Ban</span>
         <span class="badge">📊 CSV Export</span>
       </div>
+      <button class="btn btn-ghost btn-sm" id="btnToggleAnim" title="Toggle flight animations">✨ Motion: ON</button>
       <button class="theme-toggle" id="btnThemeToggle" title="Toggle light/dark theme">
         <svg id="iconSun" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         <svg id="iconMoon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -492,6 +149,7 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
     toastContainer: $('toastContainer'),
     modal: $('fixModal'), modalTitle: $('modalTitle'), modalElemSelect: $('modalElemSelect'), modalConflict: $('modalConflict'),
     exportFormat: $('exportFormat'),
+    btnToggleAnim: $('btnToggleAnim'),
     btnThemeToggle: $('btnThemeToggle'), iconSun: $('iconSun'), iconMoon: $('iconMoon')
   };
 
@@ -637,8 +295,7 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
       if (input) input.value = base + (e <= rem ? 1 : 0);
     }
     updateSummary();
-    solveAndRender(true);
-    showToast('Frequencies auto-regulated to fill slots.', 'success');
+    showToast('Frequencies auto-regulated. Click "Generate Timetable" when ready.', 'info');
   }
 
   function updateSummary() {
@@ -779,10 +436,9 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
 
     if (solution) {
       currentSolution = solution;
-      dom.statStatus.textContent = 'Solved';
-      renderGrid(solution, N, A, B);
-      if (userInitiated) showToast('Timetables generated and balanced.', 'success');
+      renderGridSequential(solution, N, A, B, userInitiated);
     } else {
+      clearActiveAnimations();
       dom.statStatus.textContent = 'Unsatisfiable';
       dom.arraysContainer.replaceChildren();
       const box = document.createElement('div');
@@ -793,14 +449,140 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
     }
   }
 
-  function renderGrid(solution, N, A, B) {
-    const outerFrag = document.createDocumentFragment();
+  // ---- state for grid tracking & motion toggle ----
+  let prevSolution = null;
+  let prevN = 0, prevA = 0, prevB = 0;
+  let activeAnimTimers = [];
+  let activeRafIds = [];
+  let animationsEnabled = localStorage.getItem('animationsEnabled') !== 'false';
+
+  function initAnimToggle() {
+    updateAnimButton();
+    dom.btnToggleAnim.addEventListener('click', () => {
+      animationsEnabled = !animationsEnabled;
+      localStorage.setItem('animationsEnabled', animationsEnabled);
+      updateAnimButton();
+      showToast(animationsEnabled ? 'Flight animations enabled' : 'Instant mode enabled (animations off)', 'info');
+    });
+  }
+
+  function updateAnimButton() {
+    dom.btnToggleAnim.innerHTML = animationsEnabled ? '✨ Motion: ON' : '⚡ Motion: OFF';
+    dom.btnToggleAnim.title = animationsEnabled ? 'Disable flight animations' : 'Enable flight animations';
+    if (!animationsEnabled) dom.btnToggleAnim.classList.add('btn-auto');
+    else dom.btnToggleAnim.classList.remove('btn-auto');
+  }
+
+  function clearActiveAnimations() {
+    activeAnimTimers.forEach(t => clearTimeout(t));
+    activeAnimTimers = [];
+    activeRafIds.forEach(id => cancelAnimationFrame(id));
+    activeRafIds = [];
+    document.querySelectorAll('.swirl-chip, .flying-chip').forEach(c => c.remove());
+  }
+
+  /**
+   * Spawns an animated element chip that glides smoothly along a curved arc
+   * with small flight scale and an element-colored glowing trail.
+   */
+  function spawnSwirlChip(sourcePos, targetPos, orbitCenter, elemId, onComplete, delay = 0) {
+    const timer = setTimeout(() => {
+      const chip = document.createElement('div');
+      chip.className = 'swirl-chip';
+      const elemColor = colorOf(elemId);
+      chip.style.backgroundColor = elemColor;
+      chip.style.boxShadow = `0 4px 16px ${elemColor}, 0 0 22px ${elemColor}`;
+      chip.textContent = elementNames[elemId] || `Elem ${elemId}`;
+      document.body.appendChild(chip);
+
+      const startTime = performance.now();
+      const duration = 650 + Math.random() * 200; // 650-850ms flight duration
+
+      // Calculate arc trajectory
+      const dx = targetPos.x - sourcePos.x;
+      const dy = targetPos.y - sourcePos.y;
+      const dist = Math.hypot(dx, dy);
+      const normalX = dist > 0 ? -dy / dist : 0;
+      const normalY = dist > 0 ? dx / dist : -1;
+      
+      const side = (Math.random() > 0.4 ? 1 : -1);
+      const arcHeight = side * Math.min(85, Math.max(30, dist * 0.25));
+
+      function update(now) {
+        const elapsed = now - startTime;
+        let t = elapsed / duration;
+        if (t > 1) t = 1;
+
+        // Smooth cubic ease-in-out
+        const easeT = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+        const baseX = sourcePos.x + (targetPos.x - sourcePos.x) * easeT;
+        const baseY = sourcePos.y + (targetPos.y - sourcePos.y) * easeT;
+
+        const arcOffset = arcHeight * Math.sin(Math.PI * easeT);
+        const posX = baseX + normalX * arcOffset;
+        const posY = baseY + normalY * arcOffset;
+
+        const scale = 0.55 + 0.15 * Math.sin(Math.PI * easeT);
+        const opacity = t < 0.1 ? (t / 0.1) : t > 0.88 ? ((1 - t) / 0.12) : 1;
+
+        chip.style.left = `${posX}px`;
+        chip.style.top = `${posY}px`;
+        chip.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+        chip.style.opacity = opacity.toFixed(2);
+
+        if (t < 1) {
+          const rafId = requestAnimationFrame(update);
+          activeRafIds.push(rafId);
+        } else {
+          chip.remove();
+          if (onComplete) onComplete();
+        }
+      }
+
+      const rafId = requestAnimationFrame(update);
+      activeRafIds.push(rafId);
+    }, delay);
+
+    activeAnimTimers.push(timer);
+  }
+
+  function renderGridSequential(solution, N, A, B, userInitiated = false) {
+    clearActiveAnimations();
+
+    // 1. Capture old cell positions & element locations before clearing DOM
+    const oldElemInstances = {}; // key: `elemId` -> array of { x, y, k, i, j }
+    if (prevSolution) {
+      document.querySelectorAll('.cell').forEach(cell => {
+        const k = cell.dataset.k, i = cell.dataset.i, j = cell.dataset.j;
+        const elem = cell.dataset.elem || (prevSolution[k] && prevSolution[k][i] && prevSolution[k][i][j]);
+        if (k !== undefined && i !== undefined && j !== undefined && elem) {
+          const rect = cell.getBoundingClientRect();
+          (oldElemInstances[elem] ??= []).push({
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2,
+            k: +k, i: +i, j: +j, elem: +elem
+          });
+        }
+      });
+    }
+
+    const isNewArrayAdded = prevSolution && (N > prevN);
+    const isRegenerating = prevSolution && !isNewArrayAdded;
+
+    dom.arraysContainer.replaceChildren();
     elemCellIndex = {};
+
+    // 2. Create DOM structure for all array cards and grid cells
+    const cardNodes = [];
+    const newCellMap = {};
 
     for (let k = 0; k < N; k++) {
       const title = arrayNames[k] || `Array ${k + 1}`;
+      const isNewArray = prevSolution && (k >= prevN);
+
       const card = document.createElement('div');
-      card.className = 'array-card';
+      card.className = 'array-card' + (isNewArray ? ' newly-added' : isRegenerating ? ' regenerating' : ' revealing');
 
       const head = document.createElement('div');
       head.className = 'array-card-head';
@@ -815,27 +597,212 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
       for (let i = 0; i < A; i++) {
         const row = document.createElement('tr');
         for (let j = 0; j < B; j++) {
-          const elemId = solution[k][i][j];
           const cellKey = `${k}_${i}_${j}`;
           const isFixed = cellKey in fixedSlots;
           const isBanned = bannedCellSlots[cellKey]?.size > 0;
 
           const cell = document.createElement('td');
-          cell.className = 'cell' + (isFixed ? ' fixed' : isBanned ? ' banned' : '');
-          cell.style.background = colorOf(elemId);
-          cell.style.color = '#ffffff';
-          cell.dataset.k = k; cell.dataset.i = i; cell.dataset.j = j; cell.dataset.elem = elemId;
-          cell.innerHTML = `<span class="lbl">${elementNames[elemId] || 'Elem ' + elemId}</span><span class="sub">(${i},${j})</span>`;
+          cell.className = 'cell' + (animationsEnabled ? ' shuffling' : ' locked') + (isFixed ? ' fixed' : isBanned ? ' banned' : '');
+          cell.dataset.k = k; cell.dataset.i = i; cell.dataset.j = j;
+          
+          if (!animationsEnabled) {
+            const finalElem = solution[k][i][j];
+            cell.style.background = colorOf(finalElem);
+            cell.style.color = '#ffffff';
+            cell.dataset.elem = finalElem;
+            cell.innerHTML = `<span class="lbl">${elementNames[finalElem] || 'Elem ' + finalElem}</span><span class="sub">(${i},${j})</span>`;
+            (elemCellIndex[finalElem] ??= []).push(cell);
+          } else {
+            const randElem = Math.floor(Math.random() * dims().M) + 1;
+            cell.style.background = colorOf(randElem);
+            cell.style.color = '#ffffff';
+            cell.innerHTML = `<span class="lbl">${elementNames[randElem] || 'Elem ' + randElem}</span><span class="sub">(${i},${j})</span>`;
+          }
 
-          (elemCellIndex[elemId] ??= []).push(cell);
           row.appendChild(cell);
+          newCellMap[cellKey] = cell;
         }
         table.appendChild(row);
       }
       card.appendChild(table);
-      outerFrag.appendChild(card);
+      dom.arraysContainer.appendChild(card);
+      cardNodes.push(card);
     }
-    dom.arraysContainer.replaceChildren(outerFrag);
+
+    // Motion OFF Mode: Loading Overlay + Sequential Cell-by-Cell Fill
+    if (!animationsEnabled) {
+      dom.statStatus.innerHTML = `<span class="solving-pulse">⚡ Solving &amp; populating grid...</span>`;
+
+      // Create loading overlay
+      const parentPanel = dom.arraysContainer.closest('.panel') || dom.arraysContainer;
+      parentPanel.style.position = 'relative';
+      const overlay = document.createElement('div');
+      overlay.className = 'grid-loading-overlay';
+      overlay.innerHTML = `<div class="spinner"></div><span>⚡ Populating timetables...</span>`;
+      parentPanel.appendChild(overlay);
+
+      // Collect cell fill sequence across all arrays
+      const cellFillTasks = [];
+      for (let k = 0; k < N; k++) {
+        for (let i = 0; i < A; i++) {
+          for (let j = 0; j < B; j++) {
+            const cellKey = `${k}_${i}_${j}`;
+            const cell = newCellMap[cellKey];
+            const finalElem = solution[k][i][j];
+            cellFillTasks.push({ cell, cellKey, i, j, finalElem });
+          }
+        }
+      }
+
+      let fillIdx = 0;
+      function stepFill() {
+        if (fillIdx >= cellFillTasks.length) {
+          overlay.remove();
+          dom.statStatus.innerHTML = `<span style="color:var(--mint); font-weight:700;">✅ Solved &amp; Loaded</span>`;
+          cardNodes.forEach(c => c.classList.remove('newly-added', 'regenerating'));
+          if (userInitiated) showToast('Timetables populated.', 'success');
+          prevSolution = solution;
+          prevN = N; prevA = A; prevB = B;
+          return;
+        }
+
+        const { cell, cellKey, i, j, finalElem } = cellFillTasks[fillIdx];
+        const isFixed = cellKey in fixedSlots;
+        const isBanned = bannedCellSlots[cellKey]?.size > 0;
+
+        cell.className = 'cell locked cell-pop-in' + (isFixed ? ' fixed' : isBanned ? ' banned' : '');
+        cell.style.background = colorOf(finalElem);
+        cell.style.color = '#ffffff';
+        cell.dataset.elem = finalElem;
+        cell.innerHTML = `<span class="lbl">${elementNames[finalElem] || 'Elem ' + finalElem}</span><span class="sub">(${i},${j})</span>`;
+        (elemCellIndex[finalElem] ??= []).push(cell);
+
+        fillIdx++;
+        const fillTimer = setTimeout(stepFill, 20); // 20ms cell-by-cell pop fill
+        activeAnimTimers.push(fillTimer);
+      }
+
+      stepFill();
+      return;
+    }
+
+    // 3. Process ONE ARRAY AT A TIME with centered auto-scrolling for off-screen cards
+    let currentK = 0;
+
+    function processNextArray() {
+      if (currentK >= N) {
+        dom.statStatus.innerHTML = `<span style="color:var(--mint); font-weight:700;">✅ Solved &amp; Loaded</span>`;
+        cardNodes.forEach(c => c.classList.remove('newly-added', 'regenerating'));
+        if (userInitiated) {
+          if (isNewArrayAdded) showToast(`Added new schedule! Elements placed.`, 'success');
+          else if (isRegenerating) showToast('Schedules regenerated & elements relocated.', 'success');
+          else showToast('Timetables loaded and balanced.', 'success');
+        }
+        prevSolution = solution;
+        prevN = N; prevA = A; prevB = B;
+        return;
+      }
+
+      const k = currentK;
+      const card = cardNodes[k];
+      const title = arrayNames[k] || `Array ${k + 1}`;
+
+      dom.statStatus.innerHTML = `<span class="solving-pulse">🎲 Loading ${title} (${k + 1}/${N})...</span>`;
+
+      // Check if card is visible in current viewport. If off-screen, auto-scroll to center smoothly
+      const rect = card.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const isVisible = rect.top >= 60 && rect.bottom <= vh - 40;
+
+      let scrollDelay = 0;
+      if (!isVisible) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollDelay = 320; // Wait 320ms for smooth scroll centering before launching chips
+      }
+
+      const scrollTimer = setTimeout(() => {
+        const cardRect = card.getBoundingClientRect();
+        const orbitCenter = { x: cardRect.left + cardRect.width / 2, y: cardRect.top + cardRect.height / 2 };
+        const isNewArray = prevSolution && (k >= prevN);
+
+        const arrayChipTasks = [];
+        let taskDelayIndex = 0;
+
+        for (let i = 0; i < A; i++) {
+          for (let j = 0; j < B; j++) {
+            const cellKey = `${k}_${i}_${j}`;
+            const cell = newCellMap[cellKey];
+            const finalElem = solution[k][i][j];
+            const cellRect = cell.getBoundingClientRect();
+            const targetPos = { x: cellRect.left + cellRect.width / 2, y: cellRect.top + cellRect.height / 2 };
+
+            let sourcePos = null;
+
+            if (oldElemInstances[finalElem] && oldElemInstances[finalElem].length > 0) {
+              const exactMatchIdx = oldElemInstances[finalElem].findIndex(p => p.k === k && p.i === i && p.j === j);
+              if (exactMatchIdx !== -1) {
+                const match = oldElemInstances[finalElem].splice(exactMatchIdx, 1)[0];
+                sourcePos = { x: match.x, y: match.y };
+              } else {
+                const popped = oldElemInstances[finalElem].pop();
+                sourcePos = { x: popped.x, y: popped.y };
+              }
+            }
+
+            if (!sourcePos || isNewArray) {
+              const swatch = document.getElementById(`freq_${finalElem}`);
+              if (swatch) {
+                const r = swatch.getBoundingClientRect();
+                sourcePos = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+              } else {
+                sourcePos = { x: window.innerWidth * 0.25, y: window.innerHeight * 0.45 };
+              }
+            }
+
+            arrayChipTasks.push({
+              cellKey, cell, k, i, j, finalElem, sourcePos, targetPos, orbitCenter, isNewArray,
+              delay: (taskDelayIndex++) * 40 // 40ms stagger within array
+            });
+          }
+        }
+
+        let arrayDoneCount = 0;
+        const arrayTotal = arrayChipTasks.length;
+
+        arrayChipTasks.forEach(task => {
+          spawnSwirlChip(task.sourcePos, task.targetPos, task.orbitCenter, task.finalElem, () => {
+            const cellKey = task.cellKey;
+            const isFixed = cellKey in fixedSlots;
+            const isBanned = bannedCellSlots[cellKey]?.size > 0;
+
+            task.cell.className = 'cell locked landing-glow' + (isFixed ? ' fixed' : isBanned ? ' banned' : '');
+            task.cell.style.background = colorOf(task.finalElem);
+            task.cell.style.color = '#ffffff';
+            task.cell.dataset.elem = task.finalElem;
+            task.cell.innerHTML = `<span class="lbl">${elementNames[task.finalElem] || 'Elem ' + task.finalElem}</span><span class="sub">(${task.i},${task.j})</span>`;
+
+            (elemCellIndex[task.finalElem] ??= []).push(task.cell);
+
+            setTimeout(() => task.cell.classList.remove('landing-glow'), 450);
+
+            arrayDoneCount++;
+            if (arrayDoneCount === arrayTotal) {
+              // Proceed to next array after array k is complete
+              const nextTimer = setTimeout(() => {
+                currentK++;
+                processNextArray();
+              }, 160);
+              activeAnimTimers.push(nextTimer);
+            }
+          }, task.delay);
+        });
+
+      }, scrollDelay);
+
+      activeAnimTimers.push(scrollTimer);
+    }
+
+    processNextArray();
   }
 
   // ---- delegated output-panel events (one listener each, not one per cell) ----
@@ -1003,6 +970,7 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
   function resetDefaults() {
     dom.numArrays.value = 3; dom.numRows.value = 2; dom.numCols.value = 3; dom.numElements.value = 6;
     elementNames = {}; arrayNames = {}; fixedSlots = {}; bannedCellSlots = {}; bannedArrayElements = {};
+    prevSolution = null; prevN = 0; prevA = 0; prevB = 0;
     syncElementsList(); updateSummary(); solveAndRender(true);
     showToast('Reset to default timetable configuration', 'info');
   }
@@ -1026,6 +994,7 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
 
   // ---- init ----
   initTheme();
+  initAnimToggle();
   syncElementsList();
   updateSummary();
   solveAndRender(false);
