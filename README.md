@@ -1,184 +1,173 @@
-# 🗓️ Time Table Generator — Optimal Array Constraint Solver
+# 🗓️ TimetableAI — Generate Conflict-Free School Timetables Instantly
 
-An intelligent, dual-engine timetable generator and constraint solver that distributes elements (subjects, teachers, courses, or events) across multiple conflict-free timetables/grids. Built with a Python optimization engine (OR-Tools CP-SAT + Heuristic CSP) and a standalone interactive web application.
+Generate beautiful, balanced school timetables in seconds. Assign subjects, classes, and teaching hours with smart constraint solving — no spreadsheets, no manual juggling.
 
----
-
-## 📌 Features & Highlights
-
-- **⚡ Sub-Millisecond CSP Solver**: Fast constraint satisfaction algorithm capable of generating balanced schedules instantly.
-- **🧠 Dual-Engine Solver Strategy (Python)**:
-  - **Google OR-Tools CP-SAT**: Industrial-grade constraint programming solver for large grids and complex constraints.
-  - **Heuristic Backtracking CSP**: Lightweight fallback solver with zero external dependencies.
-- **🌐 Interactive Web Application (`index.html`)**:
-  - Full client-side execution — no backend required.
-  - **Golden Ratio ($\phi \approx 1.618$) Design System**: Built with modern CSS custom properties, glassmorphism, responsive grid layout, and fluid animations.
-  - **Dark / Light Theme Toggle**: Persistent theme switching with system preference auto-detection.
-- **📌 Interactive Pinning & Banning**:
-  - **Pin / Fix**: Lock specific elements to exact cell locations $(i, j)$ in specific timetables.
-  - **Ban from Cell**: Disallow elements from appearing in specific cells $(i, j)$.
-  - **Ban from Array**: Exclude elements entirely from a specific schedule.
-- **🎨 Interactive Visual Highlighting**: Hover over any element in the web UI to highlight all occurrences across all timetable grids simultaneously.
-- **⚡ Automatic Frequency Regulation**: Automatically balances target frequencies across elements to fill the total available grid capacity ($N \times A \times B$).
-- **📊 Multi-Format CSV Exports**: Export generated timetables as Horizontal CSV, Vertical CSV, or individual per-schedule CSV files.
+> **Open `index.html` in any browser. No installation needed.**
 
 ---
 
-## 🧮 Mathematical & Constraint Model
+## ✨ What It Does
 
-The solver models the timetable problem as a **Constraint Satisfaction Problem (CSP)** over $N$ arrays (schedules) of dimensions $A \times B$ ($A$ rows, $B$ columns) containing $M$ distinct elements $\{1, 2, \dots, M\}$.
+A school principal or teacher can:
 
-### 1. Position Uniqueness Constraint (Spatial Conflict-Free)
-No two schedules $k_1 \neq k_2$ can assign the same element $e$ to the same cell coordinate $(i, j)$:
-$$\forall i \in \{0 \dots A-1\}, \forall j \in \{0 \dots B-1\}, \forall k_1 \ne k_2 : \quad \text{arr}[k_1][i][j] \ne \text{arr}[k_2][i][j]$$
+1. **Choose a preset** (High School, University, Coaching, Exam) — or configure from scratch
+2. **Name their classes and subjects** (Grade 9A, Mathematics, Physics...)
+3. **Set weekly hours per subject** — or click "Auto-balance"
+4. **Click "Generate Timetables"** — done in milliseconds
+5. **Fine-tune** by locking subjects to specific periods or restricting from others
+6. **Export** to CSV or Print directly
 
-> **Pigeonhole Principle Requirement**:
-> To guarantee spatial uniqueness at every cell $(i, j)$ across $N$ arrays, the number of distinct elements $M$ must satisfy:
-> $$M \ge N$$
+---
 
-### 2. Frequency & Capacity Constraint
-The total slots across all schedules is:
-$$\text{Total Slots} = N \times A \times B$$
-Each element $e$ is allocated a target occurrence frequency $F(e)$ such that:
-$$\sum_{e=1}^{M} F(e) = \text{Total Slots}$$
+## 🚀 Quick Start
 
-**Auto-Regulation Algorithm**:
-When target frequencies are auto-regulated, base frequency and remaining extra slots are calculated via division:
-$$\text{base} = \lfloor \frac{\text{Total Slots}}{M} \rfloor, \quad \text{rem} = \text{Total Slots} \pmod M$$
-$$F(e) = \begin{cases} \text{base} + 1 & \text{if } e \le \text{rem} \\ \text{base} & \text{otherwise} \end{cases}$$
+### Web App (Recommended)
 
-### 3. User Hard Constraints (Fix & Ban Rules)
-- **Fixed Placement**: $\text{arr}[k][i][j] = e$
-- **Cell Exclusion**: $\text{arr}[k][i][j] \ne e$
-- **Array Exclusion**: $\forall i, j: \text{arr}[k][i][j] \ne e$
+```
+Open index.html in Chrome, Firefox, Edge, or Safari
+```
 
-### 4. Spatial Even Distribution & Adjacency Penalties
-To prevent repetitive clustering (e.g., placing the same subject in consecutive hours), candidates during backtracking are scored according to remaining global frequency, current array occurrences, and adjacency penalties:
-$$\text{Score}(e) = 10 \cdot \text{remaining}[e] - 15 \cdot \text{array\_count}[k][e] - \text{Penalty}_{\text{adjacent}}(e)$$
-$$\text{Penalty}_{\text{adjacent}}(e) = 20 \cdot \mathbb{I}(\text{cell}_{i-1,j} == e) + 20 \cdot \mathbb{I}(\text{cell}_{i,j-1} == e)$$
+No server, no install, no signup — runs entirely in your browser.
+
+### Quick Start Templates
+
+The app ships with built-in presets that configure everything automatically:
+
+| Preset | Classes | Subjects | Days | Periods |
+|---|---|---|---|---|
+| 🏫 High School | 5 | 8 | 5 | 6 |
+| 🎓 University | 4 | 6 | 5 | 5 |
+| 📚 Primary School | 3 | 6 | 5 | 6 |
+| 🎯 Coaching Centre | 6 | 4 | 6 | 4 |
+| 📝 Exam Schedule | 10 | 5 | 2 | 5 |
+
+---
+
+## 🖥️ Features
+
+### For Teachers & Administrators
+- **Preset Templates** — One-click setup for common school types
+- **Subject & Class Naming** — Use real names: "Grade 9B", "Mathematics", "Mr. Ahmed"
+- **Day/Period Grid Headers** — Mon, Tue, Wed... | P1, P2, P3...
+- **Lock a Subject to a Period** — E.g. always put PE on Friday Period 6
+- **Restrict a Subject from a Class** — Block certain subjects from specific classes
+- **Hover Highlighting** — Hover any period cell to see that subject across all classes
+- **🖨️ Print / PDF** — Clean, print-optimised layout (A4 Landscape)
+- **📥 CSV Export** — Per-class files, combined wide, or combined tall
+- **💾 Save / Load Project** — Save your setup as a `.json` file, reload anytime
+- **↩ Undo / Redo** — Full history stack (Ctrl+Z / Ctrl+Y)
+
+### Technical Capabilities
+- **Instant Solving** — Sub-millisecond results for typical school configurations
+- **Conflict Diagnostics** — Human-readable explanations when no solution exists
+- **Flight Animations** — Subjects glide into their positions when timetables generate
+- **Motion: OFF mode** — Instant fill with a loading overlay for low-end devices
+- **Dark / Light Theme** — Auto-detects system preference, toggleable
 
 ---
 
 ## 📁 Project Structure
 
 ```
-Time Table/
-├── index.html        # Interactive Web Application & In-Browser JS CSP Engine
-├── solver.py         # Python Constraint Solver Engine (CP-SAT + Backtracking)
-└── README.md         # Documentation & System Guide
+TimetableAI/
+├── index.html    — Interactive web app (no server required)
+├── style.css     — Design system, animations, print styles
+├── solver.py     — Python solver engine (optional, for automation/scripts)
+└── README.md     — This file
 ```
 
 ---
 
-## 💻 Code Architecture & Workings
+## 🐍 Python Solver (Optional)
 
-### 1. Python Engine (`solver.py`)
-
-The [`solver.py`](file:///d:/Projects/Time%20Table/solver.py) file defines the `ArrayConstraintSolver` class:
-
-- `__init__(n, a, b, m, max_steps)`: Initializes grid dimensions, auto-regulates target frequencies, and sets up constraint storage dicts.
-- `auto_regulate()`: Evenly spreads total grid slots across all $M$ elements.
-- `set_fixed_position()`, `ban_element_from_cell()`, `ban_element_from_array()`: API methods for setting user constraints.
-- `solve()`: Primary solving entrypoint.
-  - Validates $M \ge N$ and frequency totals.
-  - Attempts to import Google OR-Tools (`ortools.sat.python.cp_model`). If available, executes `_solve_cpsat()`.
-  - Otherwise, gracefully falls back to `_solve_backtracking()`.
-- `_solve_cpsat()`:
-  - Constructs integer variables $g_{k,i,j} \in [1, M]$.
-  - Enforces `model.AddAllDifferent(...)` across arrays for every cell $(i, j)$.
-  - Uses reified boolean indicators (`BoolVar`) to enforce element frequency caps $\sum \text{ind}_{k,i,j,e} \le F(e)$.
-  - Solves using multi-threaded CP-SAT engine (`num_search_workers = 8`, time limit 10s).
-- `_solve_backtracking()`:
-  - Recursive backtracking search with candidate ordering based on remaining frequency and spatial penalties.
-  - Dynamically adjusts Python's recursion limit (`sys.setrecursionlimit`) safely restoring it in a `finally` block.
-  - Includes a step counter limit (`max_steps = 50_000`) to safeguard against infinite loops on unsolvable configurations.
-- `export_csv_horizontal()`, `export_csv_vertical()`: Formats and exports the 3D solution tensor $[N][A][B]$ into CSV files.
-
-### 2. Web Application (`index.html`)
-
-The [`index.html`](file:///d:/Projects/Time%20Table/index.html) file contains the full web front-end:
-
-- **CSS Design Tokens**: Structured around golden-ratio spacing (`--phi: 1.618`), curated dark/light color palettes, and glassmorphism styling.
-- **JavaScript `EvenCSPSolver` Class**: In-browser implementation of the heuristic CSP solver algorithm.
-- **DOM State Management**: Reactive UI updating element list inputs, real-time total slot calculations, validation badges, toast notifications, and interactive modals.
-- **Hover Cross-Highlighting**: Uses efficient DOM event delegation (`mouseover`/`mouseleave`) to dynamically highlight matching elements across all rendered timetable matrix tables simultaneously.
-- **CSV Generator**: Constructs CSV data in-memory and triggers client-side file downloads using `Blob` objects and `URL.createObjectURL`.
-
----
-
-## 🚀 Usage Guide
-
-### Option 1: Using the Web Application
-
-1. Open [`index.html`](file:///d:/Projects/Time%20Table/index.html) directly in any modern web browser (Chrome, Firefox, Edge, Safari).
-2. Set the desired parameters:
-   - **Arrays ($N$)**: Number of schedules/classes (e.g., 3).
-   - **Elements ($M$)**: Number of distinct subjects/teachers (e.g., 6).
-   - **Rows ($A$)**: Rows per grid (e.g., 2).
-   - **Cols ($B$)**: Columns per grid (e.g., 3).
-3. Adjust element names and target frequencies or click **⚡ Auto-regulate frequencies**.
-4. Click **🗓️ Generate Timetable**.
-5. **Interactive Pinning & Exclusion**:
-   - Click any cell in the generated matrix to bring up the **Fix/Ban Modal**.
-   - Pin an element to the cell, ban an element from the cell, or ban an element from the array.
-   - Click **🗓️ Generate Timetable** to re-solve with the new rules applied.
-6. Click **📥 Export CSV** to download schedules in your preferred layout.
-
----
-
-### Option 2: Using the Python Engine
-
-#### Prerequisites & Installation (Optional)
-
-`solver.py` runs out of the box using standard Python 3. For optimal performance on large grids, install Google OR-Tools:
+For scripted or automated timetable generation:
 
 ```bash
-pip install ortools
+python solver.py          # No dependencies needed
+pip install ortools       # Optional: enables faster CP-SAT solver for large grids
 ```
 
-#### Running the Script
-
-Run the main python script directly:
-
-```bash
-python solver.py
-```
-
-#### Python Example Usage
+### Example
 
 ```python
-from solver import ArrayConstraintSolver
+from solver import TimetableSolver
 
-# Initialize solver: 3 schedules, 2 rows, 3 columns, 6 elements
-solver = ArrayConstraintSolver(n=3, a=2, b=3, m=6)
+# 3 classes, 5 days a week, 6 periods per day, 6 subjects
+solver = TimetableSolver(n=3, a=5, b=6, m=6)
 
-# Set custom names
-solver.set_element_name(1, "Math")
-solver.set_element_name(2, "Physics")
-solver.set_array_name(0, "Class 10-A")
+# Name everything
+solver.set_class_name(0, "Grade 9A")
+solver.set_class_name(1, "Grade 9B")
+solver.set_class_name(2, "Grade 9C")
+solver.set_subject_name(1, "Mathematics")
+solver.set_subject_name(2, "Physics")
+solver.set_subject_name(3, "Chemistry")
+solver.set_subject_name(4, "English")
+solver.set_subject_name(5, "History")
+solver.set_subject_name(6, "PE")
 
-# Set hard constraints (Pin Math to Class 10-A, Row 0, Col 0)
-solver.set_fixed_position(grid_idx=0, row=0, col=0, element=1)
+# Optional: lock Mathematics to Monday Period 1 in Grade 9A
+solver.lock_subject_to_period(class_idx=0, day=0, period=0, subject_id=1)
 
-# Solve
+# Generate
 solution = solver.solve()
-
 if solution:
-    # Export to CSV
-    solver.export_csv_horizontal(solution, "timetable_horizontal.csv")
-    solver.export_csv_vertical(solution, "timetable_vertical.csv")
+    solver.export_csv_horizontal(solution, "all_classes.csv")
 ```
+
+`ArrayConstraintSolver` is kept as a backward-compatible alias.
 
 ---
 
-## 📊 CSV Export Formats
+## 🔧 How It Works
 
-1. **Horizontal CSV**: Displays all $N$ schedule grids side by side in parallel columns, ideal for comparative viewing in spreadsheet applications like Microsoft Excel or Google Sheets.
-2. **Vertical CSV**: Stacks schedules vertically, separated by headers.
-3. **Individual Files**: Exports each schedule as an independent `.csv` file (e.g., `array_1.csv`, `array_2.csv`).
+The engine models timetabling as a **Constraint Satisfaction Problem (CSP)**:
+
+- **Conflict-free guarantee**: No two classes get the same subject in the same period — guaranteed mathematically
+- **Hour balancing**: Each subject appears exactly as many times as its weekly hours target
+- **Lock/Restrict rules**: User-specified hard constraints are applied before solving
+
+Two solver backends:
+1. **OR-Tools CP-SAT** *(if installed)* — industrial-grade, ideal for 10+ classes
+2. **Heuristic Backtracking** *(built-in)* — zero dependencies, works for most school sizes
+
+<details>
+<summary>📐 Mathematical Details (for the curious)</summary>
+
+**Position Uniqueness**: for any two classes k₁ ≠ k₂, day i, period j:
+```
+arr[k1][i][j] ≠ arr[k2][i][j]
+```
+
+This requires the number of subjects M ≥ number of classes N (Pigeonhole Principle).
+
+**Auto-balance formula**:
+```
+base_hours = floor(total_periods / num_subjects)
+extras     = total_periods mod num_subjects
+subject e gets base_hours + 1 if e ≤ extras, else base_hours
+```
+
+**Candidate scoring** (prevents back-to-back repetition):
+```
+score(subject) = 10 × remaining_slots
+               - 15 × occurrences_in_this_class
+               - 20 × (same_as_previous_period ? 1 : 0)
+```
+</details>
+
+---
+
+## 📊 Export Formats
+
+| Format | Description |
+|---|---|
+| All classes (wide CSV) | All classes side-by-side, periods as columns |
+| All classes (tall CSV) | One class per block, stacked vertically |
+| One file per class | Separate CSV per class section |
 
 ---
 
 ## 📜 License
 
-This project is open-source and available under the standard MIT License.
+MIT License — open source, free to use and modify.

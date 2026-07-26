@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Time Table Generator — Optimal Array Constraint Solver</title>
+<title>TimetableAI — Generate Conflict-Free School Timetables Instantly</title>
+<meta name="description" content="Generate beautiful, conflict-free school timetables in seconds. Assign subjects, classes and teachers with smart constraint solving. No spreadsheets needed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,19 +22,21 @@
       <div class="brand">
         <span class="eyebrow">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          Time Table Engine
+          AI Timetable Engine
         </span>
-        <h1>Time Table Generator</h1>
-        <p>Distribute items across conflict-free timetables with golden ratio balance.</p>
+        <h1>TimetableAI</h1>
+        <p>Conflict-free school timetables — generated in seconds.</p>
       </div>
     </div>
 
     <div class="header-right">
       <div class="badges">
-        <span class="badge">⚡ Sub-ms solver</span>
-        <span class="badge">🚫 Pin &amp; Ban</span>
-        <span class="badge">📊 CSV Export</span>
+        <span class="badge">⚡ Instant solve</span>
+        <span class="badge">📌 Pin &amp; Lock</span>
+        <span class="badge">🖨️ Print / CSV</span>
       </div>
+      <button class="btn btn-ghost btn-sm" id="btnUndo" title="Undo last action" disabled>↩ Undo</button>
+      <button class="btn btn-ghost btn-sm" id="btnRedo" title="Redo last action" disabled>↪ Redo</button>
       <button class="btn btn-ghost btn-sm" id="btnToggleAnim" title="Toggle flight animations">✨ Motion: ON</button>
       <button class="theme-toggle" id="btnThemeToggle" title="Toggle light/dark theme">
         <svg id="iconSun" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -43,62 +46,86 @@
   </header>
 
   <div class="layout">
+    <!-- LEFT PANEL: Configuration -->
     <section class="panel">
       <div class="panel-head">
-        <h2>⚙️ Parameters</h2>
+        <h2>🏫 School Setup</h2>
         <button class="btn btn-ghost btn-sm" id="btnReset">Reset</button>
       </div>
 
-      <div class="grid2">
-        <div><label for="numArrays">Arrays (N)</label><input type="number" id="numArrays" value="3" min="1" max="15"></div>
-        <div><label for="numElements">Elements (M)</label><input type="number" id="numElements" value="6" min="1" max="50"></div>
-      </div>
-      <div class="grid2">
-        <div><label for="numRows">Rows (A)</label><input type="number" id="numRows" value="2" min="1" max="15"></div>
-        <div><label for="numCols">Cols (B)</label><input type="number" id="numCols" value="3" min="1" max="15"></div>
+      <!-- Preset Templates -->
+      <div class="field">
+        <label for="presetSelect">Quick-start Template</label>
+        <div class="custom-select-wrapper" style="display:block;">
+          <select id="presetSelect" class="custom-select" style="width:100%;">
+            <option value="">— Choose a preset —</option>
+            <option value="high_school">🏫 High School (5 classes, 8 subjects)</option>
+            <option value="university">🎓 University (4 classes, 6 subjects, 5 days)</option>
+            <option value="primary">📚 Primary School (3 classes, 6 subjects)</option>
+            <option value="coaching">🎯 Coaching Centre (6 batches, 4 subjects)</option>
+            <option value="exam">📝 Exam Schedule (10 halls, 5 papers)</option>
+          </select>
+        </div>
       </div>
 
-      <button class="btn btn-auto btn-block" id="btnAuto" style="margin-bottom:var(--sp-3);">⚡ Auto-regulate frequencies</button>
+      <div class="grid2">
+        <div><label for="numArrays">Classes / Sections</label><input type="number" id="numArrays" value="3" min="1" max="15" placeholder="e.g. 3"></div>
+        <div><label for="numElements">Subjects / Teachers</label><input type="number" id="numElements" value="6" min="1" max="50" placeholder="e.g. 6"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="numRows">Days / Week</label><input type="number" id="numRows" value="2" min="1" max="7" placeholder="e.g. 5"></div>
+        <div><label for="numCols">Periods / Day</label><input type="number" id="numCols" value="3" min="1" max="12" placeholder="e.g. 6"></div>
+      </div>
+
+      <button class="btn btn-auto btn-block" id="btnAuto" style="margin-bottom:var(--sp-3);">⚡ Auto-balance weekly hours</button>
 
       <div class="elements-header">
-        <label style="margin-bottom:0;">Elements &amp; Frequencies</label>
-        <button class="btn btn-auto btn-sm" id="btnAddElement">➕ Add Element</button>
+        <label style="margin-bottom:0;">Subjects &amp; Weekly Hours</label>
+        <button class="btn btn-auto btn-sm" id="btnAddElement">➕ Add Subject</button>
       </div>
       <div class="elements-list" id="elementsContainer"></div>
 
       <div class="summary" id="summaryCard">
-        <div class="row"><span>Total slots</span><strong id="lblSlots">3 × 2 × 3 = 18</strong></div>
-        <div class="row"><span>Sum frequencies</span><strong id="lblFreq">18</strong></div>
+        <div class="row"><span>Total periods</span><strong id="lblSlots">3 × 2 × 3 = 18</strong></div>
+        <div class="row"><span>Hours assigned</span><strong id="lblFreq">18</strong></div>
         <div class="divider"></div>
-        <div class="row"><span>Capacity</span><span id="lblStatus" class="status-pill ok">Sufficient</span></div>
-        <div class="advice" id="lblAdvice">All grid slots are accounted for.</div>
+        <div class="row"><span>Schedule feasibility</span><span id="lblStatus" class="status-pill ok">Ready</span></div>
+        <div class="advice" id="lblAdvice">All periods are accounted for.</div>
       </div>
 
-      <button class="btn btn-primary btn-block" id="btnSolve">🗓️ Generate Timetable</button>
-      <div class="hint">Click any cell to 📌 <strong>fix</strong> or 🚫 <strong>ban</strong> an element.</div>
+      <button class="btn btn-primary btn-block" id="btnSolve">🗓️ Generate Timetables</button>
+      <div class="hint">Click any period cell to 📌 <strong>lock</strong> or 🚫 <strong>restrict</strong> a subject.</div>
+
+      <!-- Save / Load Project -->
+      <div class="save-load-row">
+        <button class="btn btn-ghost btn-sm" id="btnSave">💾 Save Project</button>
+        <button class="btn btn-ghost btn-sm" id="btnLoad">📂 Load Project</button>
+      </div>
     </section>
 
+    <!-- RIGHT PANEL: Output -->
     <section class="panel">
       <div class="output-head">
-        <h2 style="font-size:var(--fs-md); font-weight:700;">📊 Generated Schedules</h2>
+        <h2 style="font-size:var(--fs-md); font-weight:700;">📊 Class Timetables</h2>
         <div class="export-row">
           <div class="custom-select-wrapper">
             <select id="exportFormat" class="custom-select">
-              <option value="horizontal">Horizontal CSV</option>
-              <option value="vertical">Vertical CSV</option>
-              <option value="individual">Individual files</option>
+              <option value="horizontal">All classes (wide CSV)</option>
+              <option value="vertical">All classes (tall CSV)</option>
+              <option value="individual">One file per class</option>
             </select>
           </div>
           <button class="btn btn-export btn-sm" id="btnExport">📥 Export CSV</button>
+          <button class="btn btn-print btn-sm" id="btnPrint">🖨️ Print</button>
         </div>
       </div>
 
       <div class="stats">
         <span>Status: <b id="statStatus">Ready</b></span>
         <span>Solve time: <b id="statTime">0 ms</b></span>
-        <span>Total slots: <b id="statSlots">18</b></span>
-        <span>Fixed: <b id="statFixed">0</b></span>
-        <span>Banned rules: <b id="statBanned">0</b></span>
+        <span>Total periods: <b id="statSlots">18</b></span>
+        <span>Locked: <b id="statFixed">0</b></span>
+        <span>Restrictions: <b id="statBanned">0</b></span>
       </div>
 
       <div id="arraysContainer" class="arrays-grid"></div>
@@ -108,21 +135,22 @@
 
 <div class="toasts" id="toastContainer"></div>
 
+<!-- Fix/Lock Modal -->
 <div id="fixModal" class="overlay">
   <div class="modal">
-    <h4 id="modalTitle">Fix or ban element</h4>
+    <h4 id="modalTitle">Lock or restrict subject</h4>
     <div class="field">
-      <label for="modalElemSelect">Target element</label>
+      <label for="modalElemSelect">Subject / Teacher</label>
       <div class="custom-select-wrapper" style="display:block; width:100%;">
         <select id="modalElemSelect" class="custom-select" style="width:100%;"></select>
       </div>
     </div>
     <div id="modalConflict" class="warn-box"></div>
     <div class="modal-actions">
-      <button class="btn btn-primary btn-sm" id="btnFix">📌 Fix to cell</button>
-      <button class="btn btn-danger btn-sm" id="btnBanCell">🚫 Ban from cell</button>
-      <button class="btn btn-danger btn-sm" id="btnBanArray">🛑 Ban from array</button>
-      <button class="btn btn-ghost btn-sm" id="btnClearRules">❌ Clear rules</button>
+      <button class="btn btn-primary btn-sm" id="btnFix">📌 Lock to this period</button>
+      <button class="btn btn-danger btn-sm" id="btnBanCell">🚫 Restrict from period</button>
+      <button class="btn btn-danger btn-sm" id="btnBanArray">🛑 Restrict from class</button>
+      <button class="btn btn-ghost btn-sm" id="btnClearRules">❌ Clear restrictions</button>
     </div>
     <div class="modal-close"><button class="btn btn-ghost btn-sm" id="btnCloseModal">Cancel</button></div>
   </div>
@@ -132,6 +160,7 @@
 (() => {
   'use strict';
 
+  // ---- Palette ----
   const PALETTE = [
     '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6',
     '#06b6d4', '#f97316', '#14b8a6', '#d946ef', '#eab308',
@@ -150,19 +179,185 @@
     modal: $('fixModal'), modalTitle: $('modalTitle'), modalElemSelect: $('modalElemSelect'), modalConflict: $('modalConflict'),
     exportFormat: $('exportFormat'),
     btnToggleAnim: $('btnToggleAnim'),
-    btnThemeToggle: $('btnThemeToggle'), iconSun: $('iconSun'), iconMoon: $('iconMoon')
+    btnThemeToggle: $('btnThemeToggle'), iconSun: $('iconSun'), iconMoon: $('iconMoon'),
+    btnUndo: $('btnUndo'), btnRedo: $('btnRedo'),
+    presetSelect: $('presetSelect')
   };
 
   // ---- state ----
-  let elementNames = {};
-  let arrayNames = {};
+  let subjectNames = {};   // e -> name  (was: elementNames)
+  let classNames = {};     // k -> name  (was: arrayNames)
   let fixedSlots = {};
   let bannedCellSlots = {};
-  let bannedArrayElements = {};
+  let bannedClassSubjects = {};  // was: bannedArrayElements
   let activeTarget = null;
   let currentSolution = null;
-  let elemCellIndex = {};
+  let subjectCellIndex = {};  // was: elemCellIndex
   let lastHovered = null;
+
+  // ---- day / period labels ----
+  const DAY_LABELS   = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const PERIOD_LABELS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12'];
+
+  // ---- Undo / Redo stack ----
+  const MAX_HISTORY = 50;
+  let undoStack = [];
+  let redoStack = [];
+
+  function captureSnapshot() {
+    return JSON.stringify({
+      numArrays: dom.numArrays.value, numElements: dom.numElements.value,
+      numRows: dom.numRows.value, numCols: dom.numCols.value,
+      subjectNames: { ...subjectNames }, classNames: { ...classNames },
+      fixedSlots: { ...fixedSlots },
+      bannedCellSlots: Object.fromEntries(Object.entries(bannedCellSlots).map(([k, v]) => [k, [...v]])),
+      bannedClassSubjects: Object.fromEntries(Object.entries(bannedClassSubjects).map(([k, v]) => [k, [...v]])),
+      freqs: (() => {
+        const { M } = dims(); const f = {};
+        for (let e = 1; e <= M; e++) { const el = $(`freq_${e}`); if (el) f[e] = el.value; }
+        return f;
+      })()
+    });
+  }
+
+  function pushUndo(snapshot) {
+    undoStack.push(snapshot);
+    if (undoStack.length > MAX_HISTORY) undoStack.shift();
+    redoStack = [];
+    updateUndoRedoButtons();
+  }
+
+  function restoreSnapshot(snap) {
+    const s = JSON.parse(snap);
+    dom.numArrays.value = s.numArrays; dom.numElements.value = s.numElements;
+    dom.numRows.value = s.numRows; dom.numCols.value = s.numCols;
+    subjectNames = { ...s.subjectNames }; classNames = { ...s.classNames };
+    fixedSlots = { ...s.fixedSlots };
+    bannedCellSlots = Object.fromEntries(Object.entries(s.bannedCellSlots).map(([k, v]) => [k, new Set(v)]));
+    bannedClassSubjects = Object.fromEntries(Object.entries(s.bannedClassSubjects).map(([k, v]) => [k, new Set(v)]));
+    syncSubjectsList();
+    // restore freqs after list is rebuilt
+    Object.entries(s.freqs).forEach(([e, v]) => { const el = $(`freq_${e}`); if (el) el.value = v; });
+    updateSummary();
+    updateUndoRedoButtons();
+  }
+
+  function updateUndoRedoButtons() {
+    dom.btnUndo.disabled = undoStack.length === 0;
+    dom.btnRedo.disabled = redoStack.length === 0;
+  }
+
+  dom.btnUndo.addEventListener('click', () => {
+    if (!undoStack.length) return;
+    redoStack.push(captureSnapshot());
+    restoreSnapshot(undoStack.pop());
+    showToast('Undone', 'info');
+  });
+  dom.btnRedo.addEventListener('click', () => {
+    if (!redoStack.length) return;
+    undoStack.push(captureSnapshot());
+    restoreSnapshot(redoStack.pop());
+    showToast('Redone', 'info');
+  });
+
+  // ---- Presets ----
+  const PRESETS = {
+    high_school: {
+      label: 'High School',
+      N: 5, A: 5, B: 6, subjects: ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'English', 'History', 'Geography', 'Computer Sci'],
+      classPrefix: 'Grade'
+    },
+    university: {
+      label: 'University',
+      N: 4, A: 5, B: 5, subjects: ['Algorithms', 'Data Structures', 'OS', 'Networks', 'Database', 'Software Eng'],
+      classPrefix: 'Section'
+    },
+    primary: {
+      label: 'Primary School',
+      N: 3, A: 5, B: 6, subjects: ['Maths', 'English', 'Science', 'Art', 'PE', 'Music'],
+      classPrefix: 'Class'
+    },
+    coaching: {
+      label: 'Coaching Centre',
+      N: 6, A: 6, B: 4, subjects: ['Physics', 'Chemistry', 'Maths', 'Biology'],
+      classPrefix: 'Batch'
+    },
+    exam: {
+      label: 'Exam Schedule',
+      N: 10, A: 2, B: 5, subjects: ['Paper 1', 'Paper 2', 'Paper 3', 'Paper 4', 'Paper 5'],
+      classPrefix: 'Hall'
+    }
+  };
+
+  function applyPreset(key) {
+    if (!key) return;
+    const p = PRESETS[key];
+    if (!p) return;
+
+    pushUndo(captureSnapshot());
+
+    dom.numArrays.value = p.N;
+    dom.numElements.value = p.subjects.length;
+    dom.numRows.value = p.A;
+    dom.numCols.value = p.B;
+
+    subjectNames = {};
+    classNames = {};
+    p.subjects.forEach((s, i) => { subjectNames[i + 1] = s; });
+    for (let k = 0; k < p.N; k++) classNames[k] = `${p.classPrefix} ${k + 1}`;
+
+    fixedSlots = {}; bannedCellSlots = {}; bannedClassSubjects = {};
+    prevSolution = null; prevN = 0; prevA = 0; prevB = 0;
+
+    syncSubjectsList();
+    updateSummary();
+    solveAndRender(true);
+    showToast(`Loaded "${p.label}" template`, 'success');
+    dom.presetSelect.value = '';
+  }
+
+  dom.presetSelect.addEventListener('change', e => applyPreset(e.target.value));
+
+  // ---- Save / Load ----
+  $('btnSave').addEventListener('click', () => {
+    const snap = captureSnapshot();
+    const blob = new Blob([snap], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'timetable_project.json'; a.click();
+    URL.revokeObjectURL(url);
+    showToast('Project saved to file', 'success');
+  });
+
+  $('btnLoad').addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          pushUndo(captureSnapshot());
+          restoreSnapshot(ev.target.result);
+          fixedSlots = JSON.parse(ev.target.result).fixedSlots || {};
+          bannedCellSlots = Object.fromEntries(
+            Object.entries(JSON.parse(ev.target.result).bannedCellSlots || {}).map(([k, v]) => [k, new Set(v)])
+          );
+          bannedClassSubjects = Object.fromEntries(
+            Object.entries(JSON.parse(ev.target.result).bannedClassSubjects || {}).map(([k, v]) => [k, new Set(v)])
+          );
+          prevSolution = null; prevN = 0; prevA = 0; prevB = 0;
+          solveAndRender(true);
+          showToast('Project loaded successfully', 'success');
+        } catch (err) {
+          showToast('Failed to load project file', 'warning');
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  });
 
   // ---- theme ----
   function initTheme() {
@@ -181,6 +376,13 @@
     setTheme(current === 'light' ? 'dark' : 'light');
   });
 
+  // ---- Print / PDF ----
+  $('btnPrint').addEventListener('click', () => {
+    if (!currentSolution) { showToast('Generate a timetable first', 'info'); return; }
+    window.print();
+  });
+
+  // ---- Toasts ----
   function showToast(msg, type = 'success') {
     const icon = type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️';
     const t = document.createElement('div');
@@ -201,16 +403,16 @@
     };
   }
 
-  function onConfigStructureChange() { syncElementsList(); updateSummary(); }
+  function onConfigStructureChange() { syncSubjectsList(); updateSummary(); }
 
-  function syncElementsList() {
+  function syncSubjectsList() {
     const { N, A, B, M } = dims();
     const totalSlots = N * A * B;
     const base = Math.floor(totalSlots / M), rem = totalSlots % M;
 
     const frag = document.createDocumentFragment();
     for (let e = 1; e <= M; e++) {
-      if (!elementNames[e]) elementNames[e] = `Elem ${e}`;
+      if (!subjectNames[e]) subjectNames[e] = `Subject ${e}`;
       const existing = $(`freq_${e}`);
       const val = existing ? existing.value : base + (e <= rem ? 1 : 0);
 
@@ -218,73 +420,70 @@
       row.className = 'el-row';
       row.innerHTML =
         `<span class="swatch" style="background:${colorOf(e)}"></span>
-         <input type="text" id="name_elem_${e}" data-e="${e}" value="${elementNames[e]}" placeholder="Elem ${e}">
+         <input type="text" id="name_elem_${e}" data-e="${e}" value="${subjectNames[e]}" placeholder="Subject ${e}">
          <input type="number" id="freq_${e}" data-e="${e}" value="${val}" min="0" max="${totalSlots}">
-         <button class="btn-remove-el" data-remove="${e}" title="Remove element">✕</button>`;
+         <button class="btn-remove-el" data-remove="${e}" title="Remove subject">✕</button>`;
       frag.appendChild(row);
     }
     dom.elementsContainer.replaceChildren(frag);
-    for (let k = 0; k < N; k++) if (!arrayNames[k]) arrayNames[k] = `Array ${k + 1}`;
+    for (let k = 0; k < N; k++) if (!classNames[k]) classNames[k] = `Class ${k + 1}`;
   }
 
-  function addElement() {
+  function addSubject() {
+    pushUndo(captureSnapshot());
     let currentM = parseInt(dom.numElements.value) || 1;
     currentM += 1;
     dom.numElements.value = currentM;
-    elementNames[currentM] = `Elem ${currentM}`;
-    syncElementsList();
+    subjectNames[currentM] = `Subject ${currentM}`;
+    syncSubjectsList();
     updateSummary();
     solveAndRender(true);
-    showToast(`Added Elem ${currentM}`, 'info');
+    showToast(`Added Subject ${currentM}`, 'info');
   }
 
-  function removeElement(eId) {
+  function removeSubject(eId) {
     const currentM = parseInt(dom.numElements.value) || 1;
     if (currentM <= 1) {
-      showToast('Cannot remove element. Minimum 1 element required.', 'warning');
+      showToast('Need at least 1 subject.', 'warning');
       return;
     }
+    pushUndo(captureSnapshot());
 
-    // Shift remaining element ids down so they stay contiguous 1..M-1
     const newNames = {};
     let newIdx = 1;
     for (let e = 1; e <= currentM; e++) {
       if (e === eId) continue;
-      newNames[newIdx] = elementNames[e] || `Elem ${e}`;
+      newNames[newIdx] = subjectNames[e] || `Subject ${e}`;
       newIdx++;
     }
-    elementNames = newNames;
+    subjectNames = newNames;
     dom.numElements.value = currentM - 1;
 
-    // Every id shifted, so any existing fix/ban rule (keyed by old ids) is
-    // now pointing at the wrong element — safest to clear them all rather
-    // than silently misapply a rule to the wrong element.
     fixedSlots = {};
     bannedCellSlots = {};
-    bannedArrayElements = {};
+    bannedClassSubjects = {};
 
-    syncElementsList();
+    syncSubjectsList();
     updateSummary();
     solveAndRender(true);
-    showToast(`Removed Elem ${eId}`, 'warning');
+    showToast(`Removed subject`, 'warning');
   }
 
-  // delegated: one listener for the whole dynamic elements list
   dom.elementsContainer.addEventListener('input', (ev) => {
     const t = ev.target;
     const e = t.dataset.e;
     if (!e) return;
-    if (t.type === 'text') elementNames[e] = t.value;
+    if (t.type === 'text') subjectNames[e] = t.value;
     else updateSummary();
   });
   dom.elementsContainer.addEventListener('click', (ev) => {
     const btn = ev.target.closest('.btn-remove-el');
     if (btn) {
       const eId = parseInt(btn.dataset.remove);
-      if (eId) removeElement(eId);
+      if (eId) removeSubject(eId);
     }
   });
-  dom.btnAddElement.addEventListener('click', addElement);
+  dom.btnAddElement.addEventListener('click', addSubject);
 
   function autoRegulate() {
     const { N, A, B, M } = dims();
@@ -295,7 +494,8 @@
       if (input) input.value = base + (e <= rem ? 1 : 0);
     }
     updateSummary();
-    showToast('Frequencies auto-regulated. Click "Generate Timetable" when ready.', 'info');
+    solveAndRender(true);
+    showToast('Hours auto-balanced and timetables generated.', 'success');
   }
 
   function updateSummary() {
@@ -309,30 +509,30 @@
 
     const diff = totalSlots - totalFreq;
     if (N > M) {
-      dom.lblStatus.className = 'status-pill bad'; dom.lblStatus.textContent = `N (${N}) > M (${M})`;
-      dom.lblAdvice.textContent = `⚠️ Impossible: ${N} arrays require at least ${N} distinct elements for position uniqueness. Click "➕ Add Element" until M ≥ ${N}.`;
+      dom.lblStatus.className = 'status-pill bad'; dom.lblStatus.textContent = `Need more subjects`;
+      dom.lblAdvice.textContent = `⚠️ You have ${N} classes but only ${M} subjects. Each class needs unique subjects per period — add at least ${N - M} more subject(s).`;
     } else if (diff === 0) {
-      dom.lblStatus.className = 'status-pill ok'; dom.lblStatus.textContent = 'Exact match';
-      dom.lblAdvice.textContent = `All ${totalSlots} slots are exactly fulfilled.`;
+      dom.lblStatus.className = 'status-pill ok'; dom.lblStatus.textContent = 'Perfect match';
+      dom.lblAdvice.textContent = `All ${totalSlots} periods are exactly covered.`;
     } else if (diff < 0) {
-      dom.lblStatus.className = 'status-pill ok'; dom.lblStatus.textContent = `Excess +${-diff}`;
-      dom.lblAdvice.textContent = `Excess of ${-diff}. Slots fill up to grid capacity (${totalSlots}).`;
+      dom.lblStatus.className = 'status-pill ok'; dom.lblStatus.textContent = `Ready (${-diff} spare)`;
+      dom.lblAdvice.textContent = `${-diff} excess hours. The solver will fill all ${totalSlots} slots.`;
     } else {
-      dom.lblStatus.className = 'status-pill bad'; dom.lblStatus.textContent = `Deficit -${diff}`;
-      dom.lblAdvice.textContent = `Need ${diff} more frequencies to fill all ${totalSlots} slots.`;
+      dom.lblStatus.className = 'status-pill bad'; dom.lblStatus.textContent = `Missing ${diff} hrs`;
+      dom.lblAdvice.textContent = `Need ${diff} more period-hours. Click "Auto-balance" to fix.`;
     }
   }
 
-  // ---- solver ----
+  // ---- CSP Solver ----
   class EvenCSPSolver {
-    constructor(N, A, B, M, targetFreqs, fixedSlots, bannedCellSlots, bannedArrayElements) {
-      Object.assign(this, { N, A, B, M, targetFreqs, fixedSlots, bannedCellSlots, bannedArrayElements });
+    constructor(N, A, B, M, targetFreqs, fixedSlots, bannedCellSlots, bannedClassSubjects) {
+      Object.assign(this, { N, A, B, M, targetFreqs, fixedSlots, bannedCellSlots, bannedClassSubjects });
       this.steps = 0;
-      this.MAX_STEPS = 50000; // safeguard against runaway backtracking on the main thread
+      this.MAX_STEPS = 50000;
     }
     solve() {
       const { N, A, B, M } = this;
-      if (N > M) return null; // pigeonhole: position uniqueness needs at least N distinct elements
+      if (N > M) return null;
 
       const grid = Array.from({ length: N }, () => Array.from({ length: A }, () => new Array(B).fill(0)));
       const remaining = { ...this.targetFreqs };
@@ -353,7 +553,7 @@
         for (let ok = 0; ok < N; ok++) if (grid[ok][i][j] === elem) return false;
         const ck = `${k}_${i}_${j}`;
         if (this.bannedCellSlots[ck]?.has(elem)) return false;
-        if (this.bannedArrayElements[k]?.has(elem)) return false;
+        if (this.bannedClassSubjects[k]?.has(elem)) return false;
         return true;
       };
 
@@ -382,6 +582,29 @@
     }
   }
 
+  // ---- Conflict Diagnostics ----
+  function buildConflictReport(N, M, sumFreq, totalSlots) {
+    const issues = [];
+    if (N > M) {
+      issues.push(`<strong>Too few subjects for ${N} classes:</strong> You need at least ${N} subjects so each class can have a unique subject in every period. Currently you only have ${M}.`);
+      issues.push(`<em>Fix:</em> Add ${N - M} more subject(s) using "➕ Add Subject", or reduce the number of classes.`);
+    }
+    if (sumFreq < totalSlots) {
+      const diff = totalSlots - sumFreq;
+      issues.push(`<strong>Period shortage:</strong> ${totalSlots} periods to fill but only ${sumFreq} hours assigned across all subjects (gap: ${diff}).`);
+      issues.push(`<em>Fix:</em> Click "Auto-balance weekly hours" to distribute periods evenly.`);
+    }
+    const bannedCount = Object.values(bannedClassSubjects).reduce((s, set) => s + set.size, 0);
+    if (bannedCount > 0) {
+      issues.push(`<strong>${bannedCount} restriction(s) active</strong> — these may be making certain placements impossible.`);
+      issues.push(`<em>Fix:</em> Open a period cell and clear its restrictions.`);
+    }
+    if (issues.length === 0) {
+      issues.push(`The solver exceeded its search limit. Try simplifying restrictions or clicking "Generate Timetables" again.`);
+    }
+    return issues;
+  }
+
   function solveAndRender(userInitiated = false) {
     const { N, A, B, M } = dims();
     const targetFreqs = {}; let sumFreq = 0;
@@ -389,41 +612,42 @@
     const totalSlots = N * A * B;
 
     if (N > M) {
-      dom.statStatus.textContent = 'Impossible (N > M)';
+      dom.statStatus.textContent = 'Not feasible';
       dom.arraysContainer.replaceChildren();
       const box = document.createElement('div');
       box.className = 'empty-state';
-      box.innerHTML = `<h3>⚠️ Position uniqueness impossible (N = ${N} > M = ${M})</h3>
-                       <p>You have ${N} arrays, but only ${M} distinct elements. Since no two arrays can share an element at the same cell position (i, j), you need <strong>at least ${N} elements</strong>.</p>`;
+      const issues = buildConflictReport(N, M, sumFreq, totalSlots);
+      box.innerHTML = `<h3>⚠️ Cannot generate timetable</h3><ul class="conflict-list">${issues.map(i => `<li>${i}</li>`).join('')}</ul>`;
       const btn = document.createElement('button');
       btn.className = 'btn btn-auto btn-sm'; btn.style.marginTop = 'var(--sp-3)';
-      btn.textContent = `➕ Add elements until M = ${N}`;
-      btn.onclick = () => { while (dims().M < N) addElement(); };
+      btn.textContent = `➕ Add subjects until there are ${N}`;
+      btn.onclick = () => { while (dims().M < N) addSubject(); };
       box.appendChild(btn);
       dom.arraysContainer.appendChild(box);
-      if (userInitiated) showToast(`Impossible: need M >= N (${N} elements required for ${N} arrays)`, 'warning');
+      if (userInitiated) showToast(`Need at least ${N} subjects for ${N} classes`, 'warning');
       return;
     }
 
     if (sumFreq < totalSlots) {
       const diff = totalSlots - sumFreq;
-      dom.statStatus.textContent = 'Deficit';
+      dom.statStatus.textContent = 'Hours deficit';
       dom.arraysContainer.replaceChildren();
       const box = document.createElement('div');
       box.className = 'empty-state';
-      box.innerHTML = `<h3>⚠️ Insufficient frequencies</h3><p>Total frequencies (${sumFreq}) &lt; total slots (${totalSlots}). Need ${diff} more.</p>`;
+      const issues = buildConflictReport(N, M, sumFreq, totalSlots);
+      box.innerHTML = `<h3>⚠️ Not enough hours assigned</h3><ul class="conflict-list">${issues.map(i => `<li>${i}</li>`).join('')}</ul>`;
       const btn = document.createElement('button');
       btn.className = 'btn btn-auto btn-sm'; btn.style.marginTop = 'var(--sp-3)';
-      btn.textContent = '⚡ Auto-regulate now';
+      btn.textContent = '⚡ Auto-balance now';
       btn.onclick = autoRegulate;
       box.appendChild(btn);
       dom.arraysContainer.appendChild(box);
-      if (userInitiated) showToast(`Deficit — need ${diff} more frequencies`, 'warning');
+      if (userInitiated) showToast(`Need ${diff} more period-hours`, 'warning');
       return;
     }
 
     const t0 = performance.now();
-    const solution = new EvenCSPSolver(N, A, B, M, targetFreqs, fixedSlots, bannedCellSlots, bannedArrayElements).solve();
+    const solution = new EvenCSPSolver(N, A, B, M, targetFreqs, fixedSlots, bannedCellSlots, bannedClassSubjects).solve();
     const t1 = performance.now();
 
     dom.statTime.textContent = `${(t1 - t0).toFixed(2)} ms`;
@@ -431,7 +655,7 @@
     dom.statFixed.textContent = Object.keys(fixedSlots).length;
     let bannedCount = 0;
     for (const k in bannedCellSlots) bannedCount += bannedCellSlots[k].size;
-    for (const k in bannedArrayElements) bannedCount += bannedArrayElements[k].size;
+    for (const k in bannedClassSubjects) bannedCount += bannedClassSubjects[k].size;
     dom.statBanned.textContent = bannedCount;
 
     if (solution) {
@@ -439,17 +663,18 @@
       renderGridSequential(solution, N, A, B, userInitiated);
     } else {
       clearActiveAnimations();
-      dom.statStatus.textContent = 'Unsatisfiable';
+      dom.statStatus.textContent = 'Constraints conflict';
       dom.arraysContainer.replaceChildren();
       const box = document.createElement('div');
       box.className = 'empty-state';
-      box.innerHTML = `<h3>❌ Unsatisfiable constraints</h3><p>No valid placement satisfies uniqueness with the current fix/ban rules.</p>`;
+      const issues = buildConflictReport(N, M, sumFreq, totalSlots);
+      box.innerHTML = `<h3>❌ No valid timetable found</h3><ul class="conflict-list">${issues.map(i => `<li>${i}</li>`).join('')}</ul>`;
       dom.arraysContainer.appendChild(box);
-      if (userInitiated) showToast('No solution satisfies active constraints', 'warning');
+      if (userInitiated) showToast('Constraints conflict — see diagnostic report', 'warning');
     }
   }
 
-  // ---- state for grid tracking & motion toggle ----
+  // ---- animation state ----
   let prevSolution = null;
   let prevN = 0, prevA = 0, prevB = 0;
   let activeAnimTimers = [];
@@ -462,7 +687,7 @@
       animationsEnabled = !animationsEnabled;
       localStorage.setItem('animationsEnabled', animationsEnabled);
       updateAnimButton();
-      showToast(animationsEnabled ? 'Flight animations enabled' : 'Instant mode enabled (animations off)', 'info');
+      showToast(animationsEnabled ? 'Flight animations enabled' : 'Instant mode enabled', 'info');
     });
   }
 
@@ -481,10 +706,6 @@
     document.querySelectorAll('.swirl-chip, .flying-chip').forEach(c => c.remove());
   }
 
-  /**
-   * Spawns an animated element chip that glides smoothly along a curved arc
-   * with small flight scale and an element-colored glowing trail.
-   */
   function spawnSwirlChip(sourcePos, targetPos, orbitCenter, elemId, onComplete, delay = 0) {
     const timer = setTimeout(() => {
       const chip = document.createElement('div');
@@ -492,19 +713,17 @@
       const elemColor = colorOf(elemId);
       chip.style.backgroundColor = elemColor;
       chip.style.boxShadow = `0 4px 16px ${elemColor}, 0 0 22px ${elemColor}`;
-      chip.textContent = elementNames[elemId] || `Elem ${elemId}`;
+      chip.textContent = subjectNames[elemId] || `Subject ${elemId}`;
       document.body.appendChild(chip);
 
       const startTime = performance.now();
-      const duration = 650 + Math.random() * 200; // 650-850ms flight duration
+      const duration = 650 + Math.random() * 200;
 
-      // Calculate arc trajectory
       const dx = targetPos.x - sourcePos.x;
       const dy = targetPos.y - sourcePos.y;
       const dist = Math.hypot(dx, dy);
       const normalX = dist > 0 ? -dy / dist : 0;
       const normalY = dist > 0 ? dx / dist : -1;
-      
       const side = (Math.random() > 0.4 ? 1 : -1);
       const arcHeight = side * Math.min(85, Math.max(30, dist * 0.25));
 
@@ -512,25 +731,18 @@
         const elapsed = now - startTime;
         let t = elapsed / duration;
         if (t > 1) t = 1;
-
-        // Smooth cubic ease-in-out
         const easeT = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-
         const baseX = sourcePos.x + (targetPos.x - sourcePos.x) * easeT;
         const baseY = sourcePos.y + (targetPos.y - sourcePos.y) * easeT;
-
         const arcOffset = arcHeight * Math.sin(Math.PI * easeT);
         const posX = baseX + normalX * arcOffset;
         const posY = baseY + normalY * arcOffset;
-
         const scale = 0.55 + 0.15 * Math.sin(Math.PI * easeT);
         const opacity = t < 0.1 ? (t / 0.1) : t > 0.88 ? ((1 - t) / 0.12) : 1;
-
         chip.style.left = `${posX}px`;
         chip.style.top = `${posY}px`;
         chip.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
         chip.style.opacity = opacity.toFixed(2);
-
         if (t < 1) {
           const rafId = requestAnimationFrame(update);
           activeRafIds.push(rafId);
@@ -539,19 +751,16 @@
           if (onComplete) onComplete();
         }
       }
-
       const rafId = requestAnimationFrame(update);
       activeRafIds.push(rafId);
     }, delay);
-
     activeAnimTimers.push(timer);
   }
 
   function renderGridSequential(solution, N, A, B, userInitiated = false) {
     clearActiveAnimations();
 
-    // 1. Capture old cell positions & element locations before clearing DOM
-    const oldElemInstances = {}; // key: `elemId` -> array of { x, y, k, i, j }
+    const oldElemInstances = {};
     if (prevSolution) {
       document.querySelectorAll('.cell').forEach(cell => {
         const k = cell.dataset.k, i = cell.dataset.i, j = cell.dataset.j;
@@ -571,14 +780,13 @@
     const isRegenerating = prevSolution && !isNewArrayAdded;
 
     dom.arraysContainer.replaceChildren();
-    elemCellIndex = {};
+    subjectCellIndex = {};
 
-    // 2. Create DOM structure for all array cards and grid cells
     const cardNodes = [];
     const newCellMap = {};
 
     for (let k = 0; k < N; k++) {
-      const title = arrayNames[k] || `Array ${k + 1}`;
+      const title = classNames[k] || `Class ${k + 1}`;
       const isNewArray = prevSolution && (k >= prevN);
 
       const card = document.createElement('div');
@@ -586,16 +794,40 @@
 
       const head = document.createElement('div');
       head.className = 'array-card-head';
-      head.innerHTML = `<input type="text" class="array-title" data-k="${k}" value="${title}" title="Rename schedule">
-                         <span class="dim-tag">${A}×${B}</span>`;
+      head.innerHTML = `<div class="array-title-wrapper">
+                          <input type="text" class="array-title" data-k="${k}" value="${title}" title="Rename class">
+                          <button class="btn-card-action btn-expand-card" data-k="${k}" title="Enlarge timetable">🔍</button>
+                          <button class="btn-card-action btn-download-card" data-k="${k}" title="Download CSV for this class">📥</button>
+                        </div>`;
       card.appendChild(head);
+
+      const tableWrapper = document.createElement('div');
+      tableWrapper.style.overflowX = 'auto';
 
       const table = document.createElement('table');
       table.className = 'matrix';
       table.dataset.k = k;
 
+      // Header row: period labels across columns
+      const headerRow = document.createElement('tr');
+      headerRow.appendChild(document.createElement('th')); // corner empty cell
+      for (let j = 0; j < B; j++) {
+        const th = document.createElement('th');
+        th.className = 'period-header';
+        th.textContent = PERIOD_LABELS[j] || `P${j + 1}`;
+        headerRow.appendChild(th);
+      }
+      table.appendChild(headerRow);
+
       for (let i = 0; i < A; i++) {
         const row = document.createElement('tr');
+
+        // Row header: day label
+        const rowHead = document.createElement('th');
+        rowHead.className = 'day-header';
+        rowHead.textContent = DAY_LABELS[i] || `D${i + 1}`;
+        row.appendChild(rowHead);
+
         for (let j = 0; j < B; j++) {
           const cellKey = `${k}_${i}_${j}`;
           const isFixed = cellKey in fixedSlots;
@@ -604,19 +836,19 @@
           const cell = document.createElement('td');
           cell.className = 'cell' + (animationsEnabled ? ' shuffling' : ' locked') + (isFixed ? ' fixed' : isBanned ? ' banned' : '');
           cell.dataset.k = k; cell.dataset.i = i; cell.dataset.j = j;
-          
+
           if (!animationsEnabled) {
             const finalElem = solution[k][i][j];
             cell.style.background = colorOf(finalElem);
             cell.style.color = '#ffffff';
             cell.dataset.elem = finalElem;
-            cell.innerHTML = `<span class="lbl">${elementNames[finalElem] || 'Elem ' + finalElem}</span><span class="sub">(${i},${j})</span>`;
-            (elemCellIndex[finalElem] ??= []).push(cell);
+            cell.innerHTML = `<span class="lbl">${subjectNames[finalElem] || 'Subject ' + finalElem}</span>`;
+            (subjectCellIndex[finalElem] ??= []).push(cell);
           } else {
             const randElem = Math.floor(Math.random() * dims().M) + 1;
             cell.style.background = colorOf(randElem);
             cell.style.color = '#ffffff';
-            cell.innerHTML = `<span class="lbl">${elementNames[randElem] || 'Elem ' + randElem}</span><span class="sub">(${i},${j})</span>`;
+            cell.innerHTML = `<span class="lbl">${subjectNames[randElem] || 'Subject ' + randElem}</span>`;
           }
 
           row.appendChild(cell);
@@ -624,79 +856,68 @@
         }
         table.appendChild(row);
       }
-      card.appendChild(table);
+      tableWrapper.appendChild(table);
+      card.appendChild(tableWrapper);
       dom.arraysContainer.appendChild(card);
       cardNodes.push(card);
     }
 
-    // Motion OFF Mode: Loading Overlay + Sequential Cell-by-Cell Fill
+    // Motion OFF: loading overlay + sequential pop-in
     if (!animationsEnabled) {
-      dom.statStatus.innerHTML = `<span class="solving-pulse">⚡ Solving &amp; populating grid...</span>`;
+      dom.statStatus.innerHTML = `<span class="solving-pulse">⚡ Filling timetables...</span>`;
 
-      // Create loading overlay
       const parentPanel = dom.arraysContainer.closest('.panel') || dom.arraysContainer;
       parentPanel.style.position = 'relative';
       const overlay = document.createElement('div');
       overlay.className = 'grid-loading-overlay';
-      overlay.innerHTML = `<div class="spinner"></div><span>⚡ Populating timetables...</span>`;
+      overlay.innerHTML = `<div class="spinner"></div><span>⚡ Building timetables...</span>`;
       parentPanel.appendChild(overlay);
 
-      // Collect cell fill sequence across all arrays
       const cellFillTasks = [];
-      for (let k = 0; k < N; k++) {
-        for (let i = 0; i < A; i++) {
+      for (let k = 0; k < N; k++)
+        for (let i = 0; i < A; i++)
           for (let j = 0; j < B; j++) {
             const cellKey = `${k}_${i}_${j}`;
-            const cell = newCellMap[cellKey];
-            const finalElem = solution[k][i][j];
-            cellFillTasks.push({ cell, cellKey, i, j, finalElem });
+            cellFillTasks.push({ cell: newCellMap[cellKey], cellKey, i, j, finalElem: solution[k][i][j] });
           }
-        }
-      }
 
       let fillIdx = 0;
       function stepFill() {
         if (fillIdx >= cellFillTasks.length) {
           overlay.remove();
-          dom.statStatus.innerHTML = `<span style="color:var(--mint); font-weight:700;">✅ Solved &amp; Loaded</span>`;
+          dom.statStatus.innerHTML = `<span style="color:var(--mint); font-weight:700;">✅ Timetables ready</span>`;
           cardNodes.forEach(c => c.classList.remove('newly-added', 'regenerating'));
-          if (userInitiated) showToast('Timetables populated.', 'success');
+          if (userInitiated) showToast('Timetables generated successfully!', 'success');
           prevSolution = solution;
           prevN = N; prevA = A; prevB = B;
           return;
         }
-
         const { cell, cellKey, i, j, finalElem } = cellFillTasks[fillIdx];
         const isFixed = cellKey in fixedSlots;
         const isBanned = bannedCellSlots[cellKey]?.size > 0;
-
         cell.className = 'cell locked cell-pop-in' + (isFixed ? ' fixed' : isBanned ? ' banned' : '');
         cell.style.background = colorOf(finalElem);
         cell.style.color = '#ffffff';
         cell.dataset.elem = finalElem;
-        cell.innerHTML = `<span class="lbl">${elementNames[finalElem] || 'Elem ' + finalElem}</span><span class="sub">(${i},${j})</span>`;
-        (elemCellIndex[finalElem] ??= []).push(cell);
-
+        cell.innerHTML = `<span class="lbl">${subjectNames[finalElem] || 'Subject ' + finalElem}</span>`;
+        (subjectCellIndex[finalElem] ??= []).push(cell);
         fillIdx++;
-        const fillTimer = setTimeout(stepFill, 20); // 20ms cell-by-cell pop fill
-        activeAnimTimers.push(fillTimer);
+        activeAnimTimers.push(setTimeout(stepFill, 20));
       }
-
       stepFill();
       return;
     }
 
-    // 3. Process ONE ARRAY AT A TIME with centered auto-scrolling for off-screen cards
+    // Motion ON: one array at a time with auto-scroll
     let currentK = 0;
-
     function processNextArray() {
       if (currentK >= N) {
-        dom.statStatus.innerHTML = `<span style="color:var(--mint); font-weight:700;">✅ Solved &amp; Loaded</span>`;
+        dom.statStatus.innerHTML = `<span style="color:var(--mint); font-weight:700;">✅ Timetables ready</span>`;
         cardNodes.forEach(c => c.classList.remove('newly-added', 'regenerating'));
         if (userInitiated) {
-          if (isNewArrayAdded) showToast(`Added new schedule! Elements placed.`, 'success');
-          else if (isRegenerating) showToast('Schedules regenerated & elements relocated.', 'success');
-          else showToast('Timetables loaded and balanced.', 'success');
+          if (isNewArrayAdded) showToast(`New class added! Subjects placed.`, 'success');
+          else if (isRegenerating) showToast('Timetables regenerated and updated.', 'success');
+          else showToast('Timetables generated successfully!', 'success');
         }
         prevSolution = solution;
         prevN = N; prevA = A; prevB = B;
@@ -705,26 +926,19 @@
 
       const k = currentK;
       const card = cardNodes[k];
-      const title = arrayNames[k] || `Array ${k + 1}`;
+      const title = classNames[k] || `Class ${k + 1}`;
+      dom.statStatus.innerHTML = `<span class="solving-pulse">📅 Building ${title} (${k + 1}/${N})...</span>`;
 
-      dom.statStatus.innerHTML = `<span class="solving-pulse">🎲 Loading ${title} (${k + 1}/${N})...</span>`;
-
-      // Check if card is visible in current viewport. If off-screen, auto-scroll to center smoothly
       const rect = card.getBoundingClientRect();
       const vh = window.innerHeight || document.documentElement.clientHeight;
       const isVisible = rect.top >= 60 && rect.bottom <= vh - 40;
-
       let scrollDelay = 0;
-      if (!isVisible) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        scrollDelay = 320; // Wait 320ms for smooth scroll centering before launching chips
-      }
+      if (!isVisible) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); scrollDelay = 320; }
 
       const scrollTimer = setTimeout(() => {
         const cardRect = card.getBoundingClientRect();
         const orbitCenter = { x: cardRect.left + cardRect.width / 2, y: cardRect.top + cardRect.height / 2 };
         const isNewArray = prevSolution && (k >= prevN);
-
         const arrayChipTasks = [];
         let taskDelayIndex = 0;
 
@@ -737,11 +951,10 @@
             const targetPos = { x: cellRect.left + cellRect.width / 2, y: cellRect.top + cellRect.height / 2 };
 
             let sourcePos = null;
-
             if (oldElemInstances[finalElem] && oldElemInstances[finalElem].length > 0) {
-              const exactMatchIdx = oldElemInstances[finalElem].findIndex(p => p.k === k && p.i === i && p.j === j);
-              if (exactMatchIdx !== -1) {
-                const match = oldElemInstances[finalElem].splice(exactMatchIdx, 1)[0];
+              const exactIdx = oldElemInstances[finalElem].findIndex(p => p.k === k && p.i === i && p.j === j);
+              if (exactIdx !== -1) {
+                const match = oldElemInstances[finalElem].splice(exactIdx, 1)[0];
                 sourcePos = { x: match.x, y: match.y };
               } else {
                 const popped = oldElemInstances[finalElem].pop();
@@ -750,19 +963,12 @@
             }
 
             if (!sourcePos || isNewArray) {
-              const swatch = document.getElementById(`freq_${finalElem}`);
-              if (swatch) {
-                const r = swatch.getBoundingClientRect();
-                sourcePos = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-              } else {
-                sourcePos = { x: window.innerWidth * 0.25, y: window.innerHeight * 0.45 };
-              }
+              const swatch = $(`freq_${finalElem}`);
+              if (swatch) { const r = swatch.getBoundingClientRect(); sourcePos = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+              else sourcePos = { x: window.innerWidth * 0.25, y: window.innerHeight * 0.45 };
             }
 
-            arrayChipTasks.push({
-              cellKey, cell, k, i, j, finalElem, sourcePos, targetPos, orbitCenter, isNewArray,
-              delay: (taskDelayIndex++) * 40 // 40ms stagger within array
-            });
+            arrayChipTasks.push({ cellKey, cell, k, i, j, finalElem, sourcePos, targetPos, orbitCenter, delay: (taskDelayIndex++) * 40 });
           }
         }
 
@@ -774,29 +980,19 @@
             const cellKey = task.cellKey;
             const isFixed = cellKey in fixedSlots;
             const isBanned = bannedCellSlots[cellKey]?.size > 0;
-
             task.cell.className = 'cell locked landing-glow' + (isFixed ? ' fixed' : isBanned ? ' banned' : '');
             task.cell.style.background = colorOf(task.finalElem);
             task.cell.style.color = '#ffffff';
             task.cell.dataset.elem = task.finalElem;
-            task.cell.innerHTML = `<span class="lbl">${elementNames[task.finalElem] || 'Elem ' + task.finalElem}</span><span class="sub">(${task.i},${task.j})</span>`;
-
-            (elemCellIndex[task.finalElem] ??= []).push(task.cell);
-
+            task.cell.innerHTML = `<span class="lbl">${subjectNames[task.finalElem] || 'Subject ' + task.finalElem}</span>`;
+            (subjectCellIndex[task.finalElem] ??= []).push(task.cell);
             setTimeout(() => task.cell.classList.remove('landing-glow'), 450);
-
             arrayDoneCount++;
             if (arrayDoneCount === arrayTotal) {
-              // Proceed to next array after array k is complete
-              const nextTimer = setTimeout(() => {
-                currentK++;
-                processNextArray();
-              }, 160);
-              activeAnimTimers.push(nextTimer);
+              activeAnimTimers.push(setTimeout(() => { currentK++; processNextArray(); }, 160));
             }
           }, task.delay);
         });
-
       }, scrollDelay);
 
       activeAnimTimers.push(scrollTimer);
@@ -805,43 +1001,102 @@
     processNextArray();
   }
 
-  // ---- delegated output-panel events (one listener each, not one per cell) ----
+  // ---- Export single class CSV ----
+  function exportSingleClassCSV(k) {
+    if (!currentSolution || !currentSolution[k]) { showToast('No timetable data available', 'warning'); return; }
+    const A = currentSolution[k].length, B = currentSolution[k][0].length;
+    const className = classNames[k] || `Class ${k + 1}`;
+    const subjOf = (e) => subjectNames[e] || `Subject ${e}`;
+
+    let csv = `"${className}"\n`;
+    csv += `"",${ Array.from({length: B}, (_, j) => `"${PERIOD_LABELS[j] || 'P'+(j+1)}"`).join(',') }\n`;
+    for (let i = 0; i < A; i++) {
+      const row = [`"${DAY_LABELS[i] || 'Day '+(i+1)}"`];
+      for (let j = 0; j < B; j++) row.push(`"${subjOf(currentSolution[k][i][j])}"`);
+      csv += row.join(',') + '\n';
+    }
+    download(csv, `${className.toLowerCase().replace(/\s+/g, '_')}_timetable.csv`);
+    showToast(`Downloaded CSV for ${className}`, 'success');
+  }
+
+  // ---- Grid interaction ----
   dom.arraysContainer.addEventListener('click', (ev) => {
+    const downloadBtn = ev.target.closest('.btn-download-card');
+    if (downloadBtn) {
+      ev.stopPropagation();
+      exportSingleClassCSV(+downloadBtn.dataset.k);
+      return;
+    }
+
+    const expandBtn = ev.target.closest('.btn-expand-card');
+    if (expandBtn) {
+      ev.stopPropagation();
+      const card = expandBtn.closest('.array-card');
+      if (card) {
+        const isExpanded = card.classList.toggle('is-expanded');
+        expandBtn.textContent = isExpanded ? '✖' : '🔍';
+        expandBtn.title = isExpanded ? 'Close enlarged view' : 'Enlarge timetable';
+        if (isExpanded) {
+          showToast(`Enlarged ${classNames[expandBtn.dataset.k] || 'Class'} view`, 'info');
+        }
+      }
+      return;
+    }
+
     if (ev.target.closest('.array-title')) return;
+
+    // Clicking anywhere on the card (outside of period cells) toggles full enlarged view
     const cell = ev.target.closest('.cell');
-    if (cell) openFixModal(+cell.dataset.k, +cell.dataset.i, +cell.dataset.j, +cell.dataset.elem);
+    if (cell) {
+      openFixModal(+cell.dataset.k, +cell.dataset.i, +cell.dataset.j, +cell.dataset.elem);
+    } else {
+      const card = ev.target.closest('.array-card');
+      if (card) {
+        const expandBtn = card.querySelector('.btn-expand-card');
+        const isExpanded = card.classList.toggle('is-expanded');
+        if (expandBtn) {
+          expandBtn.textContent = isExpanded ? '✖' : '🔍';
+          expandBtn.title = isExpanded ? 'Close enlarged view' : 'Enlarge timetable';
+        }
+        if (isExpanded) {
+          showToast(`Enlarged ${classNames[card.querySelector('.array-title')?.dataset.k] || 'Class'} view`, 'info');
+        }
+      }
+    }
   });
   dom.arraysContainer.addEventListener('change', (ev) => {
     const rename = ev.target.closest('.array-title');
-    if (rename) { arrayNames[rename.dataset.k] = rename.value; showToast('Schedule title updated', 'info'); }
+    if (rename) { classNames[rename.dataset.k] = rename.value; showToast('Class name updated', 'info'); }
   });
   dom.arraysContainer.addEventListener('mouseover', (ev) => {
     const cell = ev.target.closest('.cell');
     if (!cell || cell === lastHovered) return;
     clearHighlight();
     const elem = cell.dataset.elem;
-    (elemCellIndex[elem] || []).forEach(c => c.classList.add('hl'));
+    (subjectCellIndex[elem] || []).forEach(c => c.classList.add('hl'));
     lastHovered = cell;
   });
   dom.arraysContainer.addEventListener('mouseleave', clearHighlight);
   function clearHighlight() {
     if (!lastHovered) return;
     const elem = lastHovered.dataset.elem;
-    (elemCellIndex[elem] || []).forEach(c => c.classList.remove('hl'));
+    (subjectCellIndex[elem] || []).forEach(c => c.classList.remove('hl'));
     lastHovered = null;
   }
 
-  // ---- fix/ban modal ----
+  // ---- Fix / Lock Modal ----
   function openFixModal(k, i, j, currentElem) {
     activeTarget = { k, i, j };
-    const arrTitle = arrayNames[k] || `Array ${k + 1}`;
-    dom.modalTitle.textContent = `Cell (${i}, ${j}) in ${arrTitle}`;
+    const classTitle = classNames[k] || `Class ${k + 1}`;
+    const dayLabel = DAY_LABELS[i] || `Day ${i + 1}`;
+    const periodLabel = PERIOD_LABELS[j] || `Period ${j + 1}`;
+    dom.modalTitle.textContent = `${dayLabel}, ${periodLabel} — ${classTitle}`;
 
     const { M } = dims();
     const frag = document.createDocumentFragment();
     for (let e = 1; e <= M; e++) {
       const opt = document.createElement('option');
-      opt.value = e; opt.textContent = elementNames[e] || `Element ${e}`;
+      opt.value = e; opt.textContent = subjectNames[e] || `Subject ${e}`;
       if (e === currentElem) opt.selected = true;
       frag.appendChild(opt);
     }
@@ -855,15 +1110,17 @@
     const { k, i, j } = activeTarget;
     const selected = parseInt(dom.modalElemSelect.value);
     const { N } = dims();
-    let conflictArr = null;
+    let conflictClass = null;
     for (let ok = 0; ok < N; ok++) {
       if (ok === k) continue;
-      if (fixedSlots[`${ok}_${i}_${j}`] === selected) { conflictArr = arrayNames[ok] || `Array ${ok + 1}`; break; }
+      if (fixedSlots[`${ok}_${i}_${j}`] === selected) { conflictClass = classNames[ok] || `Class ${ok + 1}`; break; }
     }
-    if (conflictArr) {
-      const name = elementNames[selected] || `Element ${selected}`;
+    if (conflictClass) {
+      const name = subjectNames[selected] || `Subject ${selected}`;
+      const dayLabel = DAY_LABELS[i] || `Day ${i + 1}`;
+      const periodLabel = PERIOD_LABELS[j] || `Period ${j + 1}`;
       dom.modalConflict.style.display = 'block';
-      dom.modalConflict.innerHTML = `⚠️ <strong>${name}</strong> is already fixed at (${i}, ${j}) in <strong>${conflictArr}</strong>.`;
+      dom.modalConflict.innerHTML = `⚠️ <strong>${name}</strong> is already locked to ${dayLabel} ${periodLabel} in <strong>${conflictClass}</strong>. This would cause a conflict.`;
     } else {
       dom.modalConflict.style.display = 'none';
     }
@@ -874,21 +1131,24 @@
     const { k, i, j } = activeTarget;
     const elem = parseInt(dom.modalElemSelect.value);
     const key = `${k}_${i}_${j}`;
-    const elemName = elementNames[elem] || `Element ${elem}`;
-    const arrName = arrayNames[k] || `Array ${k + 1}`;
+    const subjectName = subjectNames[elem] || `Subject ${elem}`;
+    const className = classNames[k] || `Class ${k + 1}`;
+    const dayLabel = DAY_LABELS[i] || `Day ${i + 1}`;
+    const periodLabel = PERIOD_LABELS[j] || `Period ${j + 1}`;
 
+    pushUndo(captureSnapshot());
     if (mode === 'fix') {
       fixedSlots[key] = elem;
       bannedCellSlots[key]?.delete(elem);
-      showToast(`Fixed (${i},${j}) in ${arrName} to ${elemName}`, 'success');
+      showToast(`Locked ${subjectName} → ${className} ${dayLabel} ${periodLabel}`, 'success');
     } else if (mode === 'ban_cell') {
       delete fixedSlots[key];
       (bannedCellSlots[key] ??= new Set()).add(elem);
-      showToast(`Banned ${elemName} from (${i},${j}) in ${arrName}`, 'warning');
+      showToast(`Restricted ${subjectName} from ${dayLabel} ${periodLabel} in ${className}`, 'warning');
     } else if (mode === 'ban_array') {
       delete fixedSlots[key];
-      (bannedArrayElements[k] ??= new Set()).add(elem);
-      showToast(`Banned ${elemName} from ${arrName}`, 'warning');
+      (bannedClassSubjects[k] ??= new Set()).add(elem);
+      showToast(`Restricted ${subjectName} from all of ${className}`, 'warning');
     }
     closeModal();
     solveAndRender(true);
@@ -898,23 +1158,24 @@
     if (!activeTarget) return;
     const { k, i, j } = activeTarget;
     const key = `${k}_${i}_${j}`;
+    pushUndo(captureSnapshot());
     delete fixedSlots[key];
     delete bannedCellSlots[key];
-    bannedArrayElements[k]?.clear();
+    bannedClassSubjects[k]?.clear();
     closeModal();
     solveAndRender(true);
-    showToast(`Cleared rules for (${i},${j})`, 'info');
+    showToast(`Cleared all restrictions for this cell`, 'info');
   }
 
   function closeModal() { dom.modal.style.display = 'none'; activeTarget = null; }
 
-  // ---- export ----
+  // ---- Export CSV ----
   function exportCSV() {
-    if (!currentSolution) { showToast('No solution to export yet', 'info'); return; }
+    if (!currentSolution) { showToast('Generate a timetable first', 'info'); return; }
     const N = currentSolution.length, A = currentSolution[0].length, B = currentSolution[0][0].length;
     const fmt = dom.exportFormat.value;
-    const nameOf = (k) => arrayNames[k] || `Array ${k + 1}`;
-    const elemOf = (e) => elementNames[e] || `Elem ${e}`;
+    const nameOf = (k) => classNames[k] || `Class ${k + 1}`;
+    const subjOf = (e) => subjectNames[e] || `Subject ${e}`;
 
     if (fmt === 'horizontal') {
       let csv = '';
@@ -922,57 +1183,61 @@
       for (let k = 0; k < N; k++) { headers.push(`"${nameOf(k)}"`, ...Array(B - 1).fill('')); if (k < N - 1) headers.push(''); }
       csv += headers.join(',') + '\n';
       const subs = [];
-      for (let k = 0; k < N; k++) { for (let j = 0; j < B; j++) subs.push(`"Col ${j + 1}"`); if (k < N - 1) subs.push(''); }
+      for (let k = 0; k < N; k++) { for (let j = 0; j < B; j++) subs.push(`"${PERIOD_LABELS[j] || 'P' + (j+1)}"`); if (k < N - 1) subs.push(''); }
       csv += subs.join(',') + '\n';
       for (let i = 0; i < A; i++) {
-        const row = [];
+        const row = [`"${DAY_LABELS[i] || 'Day ' + (i+1)}"`];
         for (let k = 0; k < N; k++) {
-          for (let j = 0; j < B; j++) row.push(`"${elemOf(currentSolution[k][i][j])}"`);
+          for (let j = 0; j < B; j++) row.push(`"${subjOf(currentSolution[k][i][j])}"`);
           if (k < N - 1) row.push('');
         }
         csv += row.join(',') + '\n';
       }
-      download(csv, 'timetable_horizontal.csv');
-      showToast('Exported horizontal CSV', 'success');
+      download(csv, 'timetable_all_classes.csv');
+      showToast('Exported combined timetable CSV', 'success');
     } else if (fmt === 'vertical') {
       let csv = '';
       for (let k = 0; k < N; k++) {
         csv += `"${nameOf(k)}"\n`;
+        csv += `"",${ Array.from({length: B}, (_, j) => `"${PERIOD_LABELS[j] || 'P'+(j+1)}"`).join(',') }\n`;
         for (let i = 0; i < A; i++) {
-          const row = []; for (let j = 0; j < B; j++) row.push(`"${elemOf(currentSolution[k][i][j])}"`);
+          const row = [`"${DAY_LABELS[i] || 'Day '+(i+1)}"`];
+          for (let j = 0; j < B; j++) row.push(`"${subjOf(currentSolution[k][i][j])}"`);
           csv += row.join(',') + '\n';
         }
         csv += '\n';
       }
-      download(csv, 'timetable_vertical.csv');
-      showToast('Exported vertical CSV', 'success');
+      download(csv, 'timetable_all_classes.csv');
+      showToast('Exported timetable CSV', 'success');
     } else {
       for (let k = 0; k < N; k++) {
         let csv = `"${nameOf(k)}"\n`;
+        csv += `"",${ Array.from({length: B}, (_, j) => `"${PERIOD_LABELS[j] || 'P'+(j+1)}"`).join(',') }\n`;
         for (let i = 0; i < A; i++) {
-          const row = []; for (let j = 0; j < B; j++) row.push(`"${elemOf(currentSolution[k][i][j])}"`);
+          const row = [`"${DAY_LABELS[i] || 'Day '+(i+1)}"`];
+          for (let j = 0; j < B; j++) row.push(`"${subjOf(currentSolution[k][i][j])}"`);
           csv += row.join(',') + '\n';
         }
-        download(csv, `${nameOf(k).toLowerCase().replace(/\s+/g, '_')}.csv`);
+        download(csv, `${nameOf(k).toLowerCase().replace(/\s+/g, '_')}_timetable.csv`);
       }
-      showToast(`Exported ${N} individual files`, 'success');
+      showToast(`Exported ${N} class timetables`, 'success');
     }
   }
 
   function download(content, filename) {
     const blob = new Blob([content], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename; a.click();
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
     URL.revokeObjectURL(url);
   }
 
   function resetDefaults() {
+    pushUndo(captureSnapshot());
     dom.numArrays.value = 3; dom.numRows.value = 2; dom.numCols.value = 3; dom.numElements.value = 6;
-    elementNames = {}; arrayNames = {}; fixedSlots = {}; bannedCellSlots = {}; bannedArrayElements = {};
+    subjectNames = {}; classNames = {}; fixedSlots = {}; bannedCellSlots = {}; bannedClassSubjects = {};
     prevSolution = null; prevN = 0; prevA = 0; prevB = 0;
-    syncElementsList(); updateSummary(); solveAndRender(true);
-    showToast('Reset to default timetable configuration', 'info');
+    syncSubjectsList(); updateSummary(); solveAndRender(true);
+    showToast('Reset to default configuration', 'info');
   }
 
   // ---- wire up static controls ----
@@ -980,7 +1245,7 @@
     el.addEventListener('change', onConfigStructureChange));
 
   $('btnAuto').addEventListener('click', autoRegulate);
-  $('btnSolve').addEventListener('click', () => solveAndRender(true));
+  $('btnSolve').addEventListener('click', () => { pushUndo(captureSnapshot()); solveAndRender(true); });
   $('btnReset').addEventListener('click', resetDefaults);
   $('btnExport').addEventListener('click', exportCSV);
   $('btnFix').addEventListener('click', () => confirmRule('fix'));
@@ -990,12 +1255,16 @@
   $('btnCloseModal').addEventListener('click', closeModal);
   dom.modalElemSelect.addEventListener('change', checkConflict);
   dom.modal.addEventListener('click', (ev) => { if (ev.target === dom.modal) closeModal(); });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeModal(); });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') closeModal();
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z' && !ev.shiftKey) { ev.preventDefault(); dom.btnUndo.click(); }
+    if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'y' || (ev.key === 'z' && ev.shiftKey))) { ev.preventDefault(); dom.btnRedo.click(); }
+  });
 
   // ---- init ----
   initTheme();
   initAnimToggle();
-  syncElementsList();
+  syncSubjectsList();
   updateSummary();
   solveAndRender(false);
 })();

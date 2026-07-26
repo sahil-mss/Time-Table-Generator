@@ -1,5 +1,5 @@
 /* ============================================================
-   DESIGN TOKENS (Fibonacci / golden-ratio φ ≈ 1.618)
+   DESIGN TOKENS
    ============================================================ */
 :root {
   --phi: 1.618;
@@ -160,7 +160,7 @@ header::before{
 .theme-toggle:hover { background: var(--bg-3); border-color: var(--accent); transform: scale(1.05); }
 .theme-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Golden ratio column split: 1 : φ (38.2% : 61.8%) */
+/* Left panel: config controls | Right panel: timetable output */
 .layout{
   display:grid;
   grid-template-columns: minmax(320px, 1fr) 1.618fr;
@@ -210,7 +210,30 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
 .btn-danger:hover{ background: rgba(244,63,94,0.22); }
 .btn-export{ background: var(--mint); color:#ffffff; }
 .btn-export:hover{ filter:brightness(1.1); }
+.btn-print{ background: linear-gradient(135deg, #7c3aed, #6366f1); color:#ffffff; }
+.btn-print:hover{ filter:brightness(1.1); }
 .btn-sm{ padding: 6px var(--sp-3); font-size: var(--fs-xs); }
+
+/* Save / Load row */
+.save-load-row {
+  display: flex; gap: var(--sp-2); margin-top: var(--sp-4);
+  padding-top: var(--sp-3); border-top: 1px solid var(--line-soft);
+}
+.save-load-row .btn { flex: 1; }
+
+/* Conflict diagnostics list */
+.conflict-list {
+  list-style: none; padding: 0; margin: var(--sp-3) 0 0;
+  display: flex; flex-direction: column; gap: var(--sp-2);
+  text-align: left;
+}
+.conflict-list li {
+  font-size: var(--fs-sm); color: var(--ink-dim); line-height: 1.5;
+  padding-left: var(--sp-3);
+  border-left: 2px solid var(--rose);
+}
+.conflict-list li em { color: var(--cyan); font-style: normal; }
+.conflict-list li strong { color: var(--ink); }
 
 .elements-header {
   display: flex; justify-content: space-between; align-items: center;
@@ -278,20 +301,89 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
 .stats span b{ color: var(--ink); font-family:'JetBrains Mono', monospace; }
 
 .arrays-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sp-5); }
-.array-card{
-  background: var(--bg-0); border:1px solid var(--line); border-radius: var(--r-lg);
-  padding: var(--sp-4); transition: border-color .15s;
-}
-.array-card:hover{ border-color: var(--accent); }
-.array-card-head{ display:flex; align-items:center; justify-content:space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
-.array-title{
-  background:transparent; border:1px solid transparent; color: var(--cyan); font-size: var(--fs-md);
-  font-weight:700; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); width:100%;
-}
-.array-title:hover, .array-title:focus{ border-color: var(--line); background: var(--bg-1); }
 .dim-tag{ font-size: var(--fs-xs); color: var(--ink-faint); white-space:nowrap; font-family:'JetBrains Mono', monospace; }
 
-.matrix{ width:100%; border-collapse:separate; border-spacing: var(--sp-2); table-layout:fixed; }
+.array-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.btn-card-action {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  border-radius: var(--r-sm);
+  padding: 4px 8px;
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: all 0.2s var(--ease);
+}
+.btn-card-action:hover {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  transform: scale(1.1);
+}
+
+.btn-download-card:hover {
+  background: var(--mint);
+  border-color: var(--mint);
+}
+
+/* Responsive timetable card expand / enlarge modal */
+.array-card {
+  position: relative;
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.15s;
+}
+.array-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--accent-glow);
+}
+
+/* Universal Enlarged View Modal (Mobile + Desktop) */
+.array-card.is-expanded {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(92vw, 900px) !important;
+  max-height: 88vh !important;
+  overflow-y: auto !important;
+  z-index: 10000 !important;
+  background: var(--bg-1) !important;
+  border: 2px solid var(--accent) !important;
+  border-radius: var(--r-xl) !important;
+  padding: var(--sp-5) !important;
+  box-shadow: 0 0 0 100vmax rgba(9, 13, 22, 0.85), var(--shadow-2) !important;
+}
+
+.array-card.is-expanded .cell {
+  height: 60px !important;
+  font-size: var(--fs-base) !important;
+}
+.array-card.is-expanded .cell .lbl {
+  font-size: var(--fs-base) !important;
+}
+
+/* Day & Period table headers */
+.period-header, .day-header {
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em;
+  padding: 4px var(--sp-2); text-align: center;
+  color: var(--ink-faint); user-select: none;
+}
+.period-header { color: var(--accent); text-transform: uppercase; }
+.day-header { color: var(--cyan); white-space: nowrap; }
+
+.matrix{ width:100%; border-collapse:separate; border-spacing: var(--sp-2); table-layout:auto; }
 .cell{
   background: var(--bg-2); border-radius: var(--r-sm); height:50px; text-align:center; vertical-align:middle;
   font-size: var(--fs-sm); font-weight:700; cursor:pointer; user-select:none;
@@ -305,7 +397,6 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
 .cell.banned::after{ content:'🚫'; font-size:9px; position:absolute; top:1px; right:2px; }
 .cell.hl{ transform: scale(1.08); box-shadow:0 0 14px currentColor; z-index:2; }
 .cell .lbl{ display:block; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 3px; font-size: var(--fs-sm); }
-.cell .sub{ font-size:10px; opacity:0.8; font-family:'JetBrains Mono', monospace; }
 
 .empty-state{
   grid-column:1/-1; background: rgba(244,63,94,0.06); border:1px solid var(--rose);
@@ -505,6 +596,87 @@ input:focus{ border-color: var(--accent); box-shadow:0 0 0 3px var(--accent-soft
 
 .cell.cell-pop-in {
   animation: cellPopFast 0.22s var(--ease) forwards;
+}
+
+/* ============================================================
+   PRINT / PDF STYLES
+   ============================================================ */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+  }
+
+  body::before, body::after { display: none !important; }
+
+  header {
+    background: #f8faff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: none !important;
+    padding: 12px 20px !important;
+  }
+  header::before { display: none !important; }
+
+  .header-right, #btnReset, #btnToggleAnim, #btnUndo, #btnRedo,
+  .badges, .save-load-row, .hint, .btn-print, .btn-export,
+  .export-row, #btnAuto, #btnSolve, #btnAddElement,
+  .elements-list, .elements-header, .summary,
+  .panel:first-of-type { display: none !important; }
+
+  .layout { grid-template-columns: 1fr !important; }
+
+  .panel {
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .output-head { margin-bottom: 12px !important; }
+
+  .arrays-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
+    gap: 20px !important;
+    page-break-inside: avoid;
+  }
+
+  .array-card {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .array-title {
+    color: #1e293b !important;
+    font-size: 14px !important;
+  }
+
+  .cell {
+    height: 36px !important;
+    font-size: 11px !important;
+    border-radius: 4px !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cell .lbl { font-size: 10px !important; }
+
+  .period-header, .day-header {
+    font-size: 10px !important;
+  }
+
+  .stats { display: none !important; }
+
+  .toasts, .overlay { display: none !important; }
+
+  @page {
+    margin: 1.5cm;
+    size: A4 landscape;
+  }
 }
 
 

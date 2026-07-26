@@ -1,15 +1,21 @@
 """
-Time Table Generator — Optimal Array Constraint Solver (Python Edition)
----------------------------------------------------------------------
-Distributes M elements evenly across N arrays of size A×B such that:
-  - arr[k1][i][j] != arr[k2][i][j]  for any two arrays k1 != k2  (position uniqueness)
-  - each element's total occurrence stays within its target frequency
-  - fixed / banned placements are respected
+TimetableAI — School Timetable Constraint Solver
+-------------------------------------------------
+Generates conflict-free school timetables by distributing subjects
+across classes such that:
+  - No two classes have the same subject in the same period (position uniqueness)
+  - Each subject appears within its target weekly-hours budget
+  - Locked and restricted placements are respected
 
-Uses OR-Tools CP-SAT when available (best for large grids), otherwise falls
-back to a heuristic backtracking search.
+Terminology:
+  N (classes)     — number of class sections (e.g. Grade 9A, 9B, 9C)
+  A (days)        — number of teaching days per week (e.g. 5 for Mon–Fri)
+  B (periods)     — number of periods per day (e.g. 6)
+  M (subjects)    — number of distinct subjects / teachers
 
-    pip install ortools   # optional, for the CP-SAT path
+Solver backends:
+  1. OR-Tools CP-SAT  (install with: pip install ortools)  — best for large grids
+  2. Backtracking CSP — built-in fallback, works up to ~15×7×8 grids
 """
 
 import sys
@@ -17,24 +23,58 @@ import csv
 from typing import List, Dict, Tuple, Optional, Set
 
 
-class ArrayConstraintSolver:
+class TimetableSolver:
+    """
+    Constraint solver for school timetables.
+
+    Parameters
+    ----------
+    n  : int  — number of classes / sections
+    a  : int  — days per week (rows)
+    b  : int  — periods per day (columns)
+    m  : int  — number of distinct subjects / teachers
+    """
+    # Alias for backward compat with the original API name
+    ArrayConstraintSolver = None  # set at bottom of file
+
     def __init__(self, n: int, a: int, b: int, m: int, max_steps: int = 50_000):
-        self.n = n              # number of arrays
-        self.a = a              # rows
-        self.b = b              # columns
-        self.m = m              # distinct elements (1..m)
+        self.n = n              # number of classes
+        self.a = a              # days per week
+        self.b = b              # periods per day
+        self.m = m              # distinct subjects (1..m)
         self.total_slots = n * a * b
-        self.max_steps = max_steps   # backtracking safeguard
+        self.max_steps = max_steps
 
         self.target_freq: Dict[int, int] = {}
         self.auto_regulate()
 
-        self.element_names = {e: f"Elem {e}" for e in range(1, m + 1)}
-        self.array_names = {k: f"Array {k + 1}" for k in range(n)}
+        self.element_names = {e: f"Subject {e}" for e in range(1, m + 1)}
+        self.array_names = {k: f"Class {k + 1}" for k in range(n)}
 
         self.fixed_slots: Dict[Tuple[int, int, int], int] = {}
         self.banned_cell_slots: Dict[Tuple[int, int, int], Set[int]] = {}
         self.banned_array_elements: Dict[int, Set[int]] = {}
+
+    # ---- Domain-friendly aliases ----
+    def set_subject_name(self, subject_id: int, name: str) -> None:
+        """Name a subject (e.g. 'Mathematics', 'Physics')."""
+        self.element_names[subject_id] = name
+
+    def set_class_name(self, class_idx: int, name: str) -> None:
+        """Name a class section (e.g. 'Grade 9A', 'Section B')."""
+        self.array_names[class_idx] = name
+
+    def lock_subject_to_period(self, class_idx: int, day: int, period: int, subject_id: int) -> None:
+        """Lock a subject to a specific (day, period) slot in a given class."""
+        self.set_fixed_position(class_idx, day, period, subject_id)
+
+    def restrict_subject_from_period(self, class_idx: int, day: int, period: int, subject_id: int) -> None:
+        """Prevent a subject from appearing in a specific slot for a given class."""
+        self.ban_element_from_cell(class_idx, day, period, subject_id)
+
+    def restrict_subject_from_class(self, class_idx: int, subject_id: int) -> None:
+        """Prevent a subject from appearing anywhere in the given class."""
+        self.ban_element_from_array(class_idx, subject_id)
 
     def auto_regulate(self) -> None:
         """Spread total_slots evenly across all M elements."""
@@ -252,9 +292,29 @@ class ArrayConstraintSolver:
         print(f"[EXPORT] Saved vertical CSV to: {filepath}")
 
 
+# Backward-compat alias so existing scripts importing ArrayConstraintSolver still work
+ArrayConstraintSolver = TimetableSolver
+
+
 if __name__ == "__main__":
-    solver = ArrayConstraintSolver(n=3, a=2, b=3, m=6)
+    # Example: High School — 3 classes, 5 days, 6 periods, 6 subjects
+    solver = TimetableSolver(n=3, a=5, b=6, m=6)
+
+    # Name the classes and subjects
+    for i, name in enumerate(['Grade 9A', 'Grade 9B', 'Grade 9C']):
+        solver.set_class_name(i, name)
+    for i, name in enumerate(['Maths', 'Physics', 'Chemistry', 'English', 'History', 'PE'], start=1):
+        solver.set_subject_name(i, name)
+
     solution = solver.solve()
     if solution:
-        print("Solution found with even spatial distribution.")
-        solver.export_csv_horizontal(solution, "timetable_horizontal.csv")
+        print("\u2705 Timetable generated successfully!")
+        solver.export_csv_horizontal(solution, "timetable_all_classes.csv")
+        solver.export_csv_vertical(solution, "timetable_per_class.csv")
+        print("\nSample (Grade 9A — first 2 days):")
+        day_labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+        for day in range(2):
+            row = [solver.element_names[solution[0][day][p]] for p in range(6)]
+            print(f"  {day_labels[day]}: {' | '.join(row)}")
+    else:
+        print("\u274c No valid timetable found. Check subject counts and restrictions.")
