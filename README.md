@@ -1,48 +1,56 @@
 # 🗓️ Timetable Matrix — Conflict-Free School Timetable Generator
 
-Create complete school timetables in under a minute—no installation, no sign-up. Just open `index.html` and start scheduling.
+Create complete school timetables in under a minute—no installation, no sign-up. Just open `index.html` and generate.
 
 ---
 
-## ⚡ 1-Minute Demo & Overview
+## ⚡ Integrated Progressive Workflow
 
 ```
-1. Open index.html in any browser
-2. Select a quick-start template (e.g., High School)
-3. Click "🗓️ Generate Timetables"
+Step 1: School Setup    ➜    Step 2: Subjects & Generate
+(Classes, Days, Periods)       (Subjects, Auto-balance, Summary & 1-Click Engine)
 ```
 
-| School Setup | Generated Schedules |
-|---|---|
-| Configure Classes & Teachers | ⚡ Instant conflict-free timetables |
-| Lock specific periods / days | 🖨️ Print & CSV Export ready |
+1. **Step 1 (Setup)**: Choose a template preset (e.g., *High School*, *University*) or configure custom class sections, days, and periods.
+2. **Step 2 (Subjects & Generate)**:
+   - Customize weekly hours or click **Auto-balance hours**.
+   - Add new subjects with smart automatic naming (*Art & Design*, *PE*, *Music*).
+   - Review live feasibility metrics on the summary card.
+   - Click the hero **Generate Timetable** button to launch the CSP solver with animated flying chips springing directly from subject swatches into the grid.
 
 ---
 
-## 💾 Headline Feature: Save & Load Projects
+## 🖥️ UI/UX Highlights
 
-Turn the generator from a demo into your daily scheduling tool:
-
-- **💾 Save Project**: Export your entire setup—classes, subjects, teacher limits, locked periods, and exclusions—to a portable `.json` project file.
-- **📂 Load Project**: Re-upload anytime to make mid-year adjustments or start next term's schedule in seconds.
-- **↩ Undo / Redo**: Complete 50-step action history (`Ctrl+Z` / `Ctrl+Y`) for effortless fine-tuning.
+- **🧙‍♂️ Integrated 2-Step Wizard**: Clean navigation (`① Setup → ② Subjects & Generate`).
+- **⚡ Hero Generate Button**: Full-width glowing CTA right inside the Subjects panel and header.
+- **🎯 Dynamic Flying Chips**: Elements launch directly from the visible subject swatches on the left panel straight into their matrix cells.
+- **🏷️ Persistent Preset Selection**: Selected templates stay displayed in the dropdown when switching steps.
+- **🛑 Smart Validation**: If period-hours or subject counts are insufficient, the solver gracefully keeps you on the Subjects page with actionable fix suggestions.
+- **📊 Post-Generation Stats Chips**: Instant metrics after solving: *Classes*, *Subjects*, *Periods*, *Conflicts*, and *Solve Time*.
+- **⚙️ Settings Toolbar**: Header dropdown housing *Undo*, *Redo*, *Flight Animations toggle*, *Save/Load*, *Print*, and *Shortcuts*.
+- **💾 Google Docs-Style Autosave**: Transient `✓ Saved` indicator updates silently every 5 seconds.
+- **⌨️ Keyboard Shortcuts (`?`)**: Press `?` anytime to open shortcut keys (`Ctrl+G` Generate, `Ctrl+Z` Undo, `Ctrl+Y` Redo, `Ctrl+S` Save, `Ctrl+O` Load, `Ctrl+P` Print).
 
 ---
 
-## 👨‍🏫 Teacher Availability & Restriction System
+## 👨‍🏫 Teacher Availability & Restriction Rules
 
 Scheduling in the real world is constrained by teacher availability. Timetable Matrix provides robust restriction rules:
 
-- **📌 Lock Subject / Teacher to Period**: E.g. *"Mr. Davis must teach Physics on Monday P1"*.
-- **🚫 Restrict Subject / Teacher from Period**: E.g. *"Teacher A is unavailable Wednesday morning (P1–P3)"*.
-- **🛑 Restrict Subject / Teacher from Class**: E.g. *"Teacher B does not teach Grade 9C"*.
-- **⚡ Conflict-Free Guarantee**: No teacher or subject is ever double-booked across two different classes at the same day and period.
+- **📌 Lock Subject / Teacher to Period**: Click any cell to lock a teacher/subject (e.g., *"Mr. Davis must teach Physics on Monday P1"*).
+- **🚫 Restrict Subject / Teacher from Period**: Exclude a teacher from specific time slots.
+- **🛑 Restrict Subject / Teacher from Class**: Prevent a subject/teacher from being assigned to a specific grade section.
+- **⚡ Conflict-Free Guarantee**: No teacher or subject is ever double-booked across two different classes in the same period.
+
+> **Note on Multiple Teachers per Subject**:
+> The engine models teacher constraints via subject slots (one subject/teacher ID per scheduled period slot). If your school has multiple teachers for the same subject (e.g. *Math - Mr. Smith* and *Math - Ms. Davis*), create them as separate subject entries (e.g. `Math (Smith)` and `Math (Davis)`). This allows independent tracking and conflict-free teacher scheduling across classes.
 
 ---
 
-## 🚀 Quick Start Templates
+## 🚀 Quick-Start Templates
 
-| Preset | Classes | Subjects / Teachers | Days | Periods / Day |
+| Template | Classes / Sections | Subjects / Teachers | Days / Week | Periods / Day |
 |---|---|---|---|---|
 | 🏫 High School | 5 | 8 | 5 | 6 |
 | 🎓 University | 4 | 6 | 5 | 5 |
@@ -52,13 +60,11 @@ Scheduling in the real world is constrained by teacher availability. Timetable M
 
 ---
 
-## 🖥️ Key Features
+## 📊 Export & Output Options
 
-- **⚡ Instant Constraint Solver**: Sub-millisecond solving engine powered by CSP algorithms.
-- **📊 Multi-Format CSV Exports**: Export all classes side-by-side, tall stacked format, or single class files.
-- **🖨️ Print & PDF Ready**: Dedicated `@media print` layout styled for clean A4 Landscape printing.
-- **🔍 Timetable Enlargement**: Click any grade's card or the `🔍` button to open a full-screen enlarged view.
-- **🔍 Conflict Diagnostics**: Human-readable explanations pinpointing exact constraint deficits if a setup is impossible.
+- **📥 Multi-Format CSV Exports**: Export all classes in a side-by-side wide grid, tall stacked format, or individual files per section.
+- **🖨️ Print & PDF Ready**: Tailored `@media print` layout styled for clean A4 Landscape printing.
+- **🔍 Full-Screen Timetable View**: Click any class card or the `⤢` button to inspect in enlarged modal view.
 
 ---
 
@@ -66,7 +72,7 @@ Scheduling in the real world is constrained by teacher availability. Timetable M
 
 ```
 Time Table/
-├── index.html        # Interactive Web Application & In-Browser CSP Engine
+├── index.html        # Interactive Web App & In-Browser CSP Engine
 ├── style.css         # Modern Design System, Animations & Print Layout
 ├── solver.py         # Python Optimization Engine (CP-SAT + Backtracking)
 └── README.md         # Documentation & User Guide
@@ -76,7 +82,7 @@ Time Table/
 
 ## 🐍 Python Engine (`solver.py`)
 
-For automated pipeline integration or CLI usage:
+For automated backend pipelines or CLI usage:
 
 ```python
 from solver import TimetableSolver
